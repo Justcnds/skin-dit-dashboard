@@ -2241,6 +2241,7 @@ function renderCompare(){
 
 function renderPreview(){
   const r = DATA.runs.find(x => x.name === selectedRun);
+  if(renderLiveSamplePreview(r)) return;
   const grid = document.getElementById('cardsGrid');
   const sheet = document.getElementById('sheetWrap');
   const cmp = document.getElementById('comparePanel');
@@ -2796,7 +2797,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') stepSample(1);
 });
 
-/* DASHBOARD_LIVE_SYNC_V2 */
+/* DASHBOARD_LIVE_SYNC_V3 */
 const LIVE_NAME = 'a22_scratch_d448_backtext_200k_4090';
 const LIVE_RAW = 'https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/live-status.json';
 const LIVE_API = 'https://api.github.com/repos/Justcnds/skin-dit-dashboard/contents/live-status.json?ref=dashboard-live';
@@ -2826,6 +2827,100 @@ function normalizeEval(rows,name,upto){
   }
   return [...result.values()].sort((a,b)=>a.step-b.step);
 }
+const LIVE_SAMPLE_KINDS=['p40_cfg1','p40_rescaled','mixed20','pa12_p1','pa12_p2'];
+const LIVE_SAMPLE_LABELS={p40_cfg1:'Prompts-40 · CFG 1.0 · 3D 正面 / 背面',p40_rescaled:'Prompts-40 · Rescaled CFG 2.5 + GI · 3D 正面 / 背面',mixed20:'Mixed-20 · EMA · 3D 正面 / 背面',pa12_p1:'PA-12 · 正背面实判图 1/2',pa12_p2:'PA-12 · 正背面实判图 2/2'};
+const SAMPLE_PATH_RE=/^live_samples\/(a[1-9][0-9]{0,2}_[a-z0-9_]{1,100}_4090)\/step_([0-9]{6})\/(p40_cfg1|p40_rescaled|mixed20|pa12_p1|pa12_p2)_([0-9a-f]{16})\.png$/;
+const SAMPLE_RAW='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/';
+const SAMPLE_GITHUB='https://github.com/Justcnds/skin-dit-dashboard/raw/refs/heads/dashboard-live/';
+const SAMPLE_API='https://api.github.com/repos/Justcnds/skin-dit-dashboard/contents/';
+let LIVE_PREVIEW_RUN='',LIVE_PREVIEW_COUNT=0,LIVE_GALLERY_KEY='';
+function normalizeSamples(rows,name,upto){
+  const result=new Map();
+  for(const row of (Array.isArray(rows)?rows.slice(0,10):[])){
+    if(!row || !validStep(row.step) || row.step<1000 || row.step%1000 || row.step>upto || row.archive_verified!==true || !['stopped_verified_archive','continuous_verified_node'].includes(row.proof_kind) || !row.assets || typeof row.assets!=='object') continue;
+    if(Object.keys(row.assets).length!==LIVE_SAMPLE_KINDS.length) continue;
+    const assets={};let ok=true;
+    for(const kind of LIVE_SAMPLE_KINDS){
+      const path=row.assets[kind];const m=typeof path==='string'?path.match(SAMPLE_PATH_RE):null;
+      if(!m || m[1]!==name || Number(m[2])!==row.step || m[3]!==kind){ok=false;break;}
+      assets[kind]=path;
+    }
+    if(ok) result.set(row.step,{step:row.step,archive_verified:true,proof_kind:row.proof_kind,assets});
+  }
+  return [...result.values()].sort((a,b)=>a.step-b.step);
+}
+function archivedImage(path,label){
+  // Only normalized, content-addressed GitHub paths reach any image source.
+  if(!SAMPLE_PATH_RE.test(path)) throw new Error('Invalid sample path');
+  const local=['localhost','127.0.0.1'].includes(location.hostname);
+  const box=document.createElement('div');box.className='sheet-section';
+  const head=document.createElement('div');head.className='sheet-label';
+  const title=document.createElement('span');title.textContent=label;
+  const note=document.createElement('span');note.className='sub';note.textContent='点击放大 · 已归档生成图';
+  head.appendChild(title);head.appendChild(note);box.appendChild(head);
+  const img=document.createElement('img');img.className='preview-img';img.alt=label;img.loading='lazy';img.decoding='async';
+  img.onclick=()=>openZoom(img.currentSrc||img.src,label);let attempt=0;
+  const unavailable=()=>{img.onerror=null;note.textContent='图片暂时加载失败，请稍后重试';};
+  img.onerror=async()=>{
+    if(local){unavailable();return;}
+    if(!img.isConnected)return;
+    if(attempt===0){attempt=1;img.src=SAMPLE_GITHUB+path+'?v='+Date.now();return;}
+    if(attempt===1){
+      attempt=2;
+      try{
+        const meta=await getLiveJson(SAMPLE_API+path+'?ref=dashboard-live&t='+Date.now());
+        if(meta.encoding!=='base64'||typeof meta.content!=='string'||meta.content.length>3000000) throw new Error('Image unavailable');
+        const b64=meta.content.replace(/\s/g,'');if(!/^iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(b64)) throw new Error('Not PNG');
+        if(typeof crypto!=='undefined' && crypto.subtle){
+          const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+          const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
+          if(hash.slice(0,16)!==path.match(SAMPLE_PATH_RE)[4])throw new Error('Image checksum mismatch');
+        }
+        if(img.isConnected)img.src='data:image/png;base64,'+b64;
+      }catch(e){unavailable();}return;
+    }
+    unavailable();
+  };
+  img.src=local?path:SAMPLE_RAW+path;box.appendChild(img);return box;
+}
+function renderLiveSamplePreview(r){
+  const sheet=document.getElementById('sheetWrap');let gallery=document.getElementById('liveArchivedGallery');
+  const cardsBtn=document.getElementById('btnViewCards'),sheetBtn=document.getElementById('btnViewSheet');
+  const isLive=!!r && Array.isArray(r.live_sample_manifest);
+  if(!isLive || viewMode==='compare'){
+    if(gallery)gallery.style.display='none';
+    if(cardsBtn){cardsBtn.disabled=false;cardsBtn.title='';cardsBtn.className=viewMode==='cards'?'sm on':'sm';}
+    if(sheetBtn)sheetBtn.className=viewMode==='sheet'?'sm on':'sm';
+    LIVE_PREVIEW_RUN='';LIVE_PREVIEW_COUNT=0;LIVE_GALLERY_KEY='';return false;
+  }
+  const entries=r.live_sample_manifest;
+  if(!entries.length && r.samples?.length){if(gallery)gallery.style.display='none';return false;}
+  if(!gallery){gallery=document.createElement('div');gallery.id='liveArchivedGallery';sheet.appendChild(gallery);}
+  document.getElementById('cardsGrid').style.display='none';document.getElementById('comparePanel').style.display='none';sheet.style.display='block';gallery.style.display='block';
+  for(const id of ['sec3d','customWrap','prompts40Wrap','uvWrap','cardSetToggle','cardSetSep']) {const e=document.getElementById(id);if(e)e.style.display='none';}
+  if(cardsBtn){cardsBtn.disabled=true;cardsBtn.title='当前实时训练节点发布的是实际归档3D原图网格';cardsBtn.className='sm';}
+  if(sheetBtn)sheetBtn.className='sm on';
+  const sl=document.getElementById('stepSlider'),prev=document.getElementById('btnStepPrev'),next=document.getElementById('btnStepNext'),stepLabel=document.getElementById('stepLabel'),previewTitle=document.getElementById('previewTitle');
+  if(!entries.length){
+    sl.disabled=true;prev.disabled=true;next.disabled=true;stepLabel.textContent='—';previewTitle.textContent='3D 采样预览（等待已归档生成图）';
+    if(LIVE_GALLERY_KEY!=='waiting:'+r.name){gallery.replaceChildren();const tip=document.createElement('div');tip.className='sub';tip.textContent='每 1000 步完成评估并通过真实归档校验后，将自动同步原始3D采样图。';gallery.appendChild(tip);LIVE_GALLERY_KEY='waiting:'+r.name;}
+    LIVE_PREVIEW_RUN=r.name;LIVE_PREVIEW_COUNT=0;return true;
+  }
+  const max=entries.length-1;
+  // Follow the newest node only when user was already on the newest prior node.
+  if(LIVE_PREVIEW_RUN!==r.name || selectedSampleIdx<0 || selectedSampleIdx>max || (entries.length>LIVE_PREVIEW_COUNT && selectedSampleIdx===LIVE_PREVIEW_COUNT-1))selectedSampleIdx=max;
+  LIVE_PREVIEW_RUN=r.name;LIVE_PREVIEW_COUNT=entries.length;sl.disabled=false;sl.max=String(max);sl.value=String(selectedSampleIdx);prev.disabled=selectedSampleIdx<=0;next.disabled=selectedSampleIdx>=max;
+  const entry=entries[selectedSampleIdx];stepLabel.textContent='step '+entry.step;
+  previewTitle.textContent=`3D 采样预览（${r.name.split('_')[0].toUpperCase()} · step ${entry.step} · ${selectedSampleIdx+1}/${entries.length}）`;
+  const key=r.name+':'+entry.step+':'+JSON.stringify(entry.assets);
+  // Do not destroy loaded images every 10s when only loss/status changes.
+  if(key===LIVE_GALLERY_KEY)return true;
+  LIVE_GALLERY_KEY=key;gallery.replaceChildren();
+  const caption=document.createElement('div');caption.className='sub';caption.style.margin='6px 0 10px';caption.textContent='真实生成结果 · 5 张原始网格 · E/G/归档 SHA 已核验 · 每 1000 步自动更新';gallery.appendChild(caption);
+  for(const kind of LIVE_SAMPLE_KINDS)gallery.appendChild(archivedImage(entry.assets[kind],LIVE_SAMPLE_LABELS[kind]));
+  return true;
+}
+
 function normalizeLive(p){
   if (!p || p.schema!==1 || typeof p.name!=='string' || !LIVE_RUN_RE.test(p.name) || p.max_steps!==10000 || !validStep(p.step) || !LIVE_PHASES.has(p.phase)) throw new Error('Invalid live telemetry');
   const steps = a => [...new Set((Array.isArray(a)?a:[]).filter(v=>validStep(v) && v>0 && v<=p.step))].sort((a,b)=>a-b);
@@ -2841,7 +2936,7 @@ function normalizeLive(p){
     recovery:{cpu_checkpoint_verified:r.cpu_checkpoint_verified===true,phase:LIVE_RECOVERY_PHASES.has(r.phase)?r.phase:'none',observed_ts:numeric(r.observed_ts)||0},
     loss_history:[...h].sort((a,b)=>a[0]-b[0]).map(([s,l])=>({s,l})),
     eval_steps_observed:steps(p.eval_steps_observed), eval_recovery:LIVE_EVAL_RECOVERY.has(p.eval_recovery)?p.eval_recovery:'none',
-    eval_metrics:normalizeEval(p.eval_metrics,p.name,p.step),
+    eval_metrics:normalizeEval(p.eval_metrics,p.name,p.step), sample_manifest:normalizeSamples(p.sample_manifest,p.name,p.step),
     archive:{log_visible:a.log_visible===true,status_visible:a.status_visible===true,step_dirs_visible:steps(a.step_dirs_visible)}};
 }
 function liveRun(p, previous){
@@ -2865,6 +2960,7 @@ function liveRun(p, previous){
   const observed=p.eval_steps_observed.filter(x=>!finalSteps.has(x));
   if(observed.length) pieces.push('已观察到评估运行：'+observed.map(x=>x+'步').join('、')+'（非验收完成）');
   if(p.eval_metrics.length){const e=p.eval_metrics[p.eval_metrics.length-1];pieces.push(e.step+'步正式评测：P105 '+e.aesthetic_avg.toFixed(3)+' · Mixed-20 '+e.mixed20_avg.toFixed(3)+' · PA-12视觉实判 '+e.pa_passed+'/'+e.pa_checks+'（G盘归档与视觉记录SHA已校验）');}
+  if(p.sample_manifest.length) pieces.push('已同步实际归档3D采样图：'+p.sample_manifest.map(x=>x.step+'步').join('、'));
   if(p.archive.log_visible && p.archive.status_visible) pieces.push('G盘训练日志及状态文件可见');
   else pieces.push('G盘日志/状态暂未同时可见');
   pieces.push(p.archive.step_dirs_visible.length ? 'G盘步数目录可见：'+p.archive.step_dirs_visible.join('、')+'（不等于归档校验通过）' : '暂未看到G盘步数归档目录');
@@ -2875,19 +2971,29 @@ function liveRun(p, previous){
     step:p.step,max_steps:10000,loss:p.loss,lr:p.lr,vram_gb:p.vram_mb===null?null:p.vram_mb/1024,
     sps:p.sps,params:p.params_m!==null?p.params_m+'M':'',badges:p.params_m!==null?[p.params_m+'M']:[],
     loss_history:p.loss_history,samples:previous?.samples||[],ckpts:previous?.ckpts||[],ckpt_meta:previous?.ckpt_meta||[],
-    eval_metrics:p.eval_metrics,card_steps:previous?.card_steps||[],prompts40_steps:previous?.prompts40_steps||[],
+    eval_metrics:p.eval_metrics,live_sample_manifest:p.sample_manifest,card_steps:previous?.card_steps||[],prompts40_steps:previous?.prompts40_steps||[],
     tail_lines:lines,extra_metrics:{elapsed_s:p.elapsed_s,grad_norm:p.grad_norm,peak_vram_mb:p.vram_mb},updated_ts:p.source_ts,
     stage:{kind:'live_telemetry',title:titles[phase],detail:pieces.join(' · '),pct:p.step/100}
   });
 }
+function freshHistoryRows(){
+  // Historical static data remains byte-for-byte unchanged. Only the displayed
+  // LIVE label is downgraded when a static historical timestamp is stale.
+  return HISTORY_DATA.runs.map(r=>{
+    const ts=numeric(r.updated_ts)||numeric(HISTORY_DATA.generated_ts)||0;
+    if(r.status!=='live'||!ts||Date.now()/1000-ts<=300) return r;
+    return Object.assign({},r,{status:'archived',stage:{kind:'live_telemetry',title:'历史快照（未实时验证）',detail:'最后记录 '+liveTs(ts)+'；此标签不代表当前训练仍在运行',pct:r.max_steps?Math.min(100,r.step/r.max_steps*100):0}});
+  });
+}
 function showHistoryAndLive(){
   if(!HISTORY_DATA) return;
-  if(!LIVE_DATA){ DATA=HISTORY_DATA; renderAll(); return; }
+  const history=freshHistoryRows();
+  if(!LIVE_DATA){ DATA=Object.assign({},HISTORY_DATA,{runs:history,remote:{connected:false,error:'历史快照；当前实时GPU连接未验证'}}); renderAll(); return; }
   const previous=HISTORY_DATA.runs.find(r=>r.name===LIVE_DATA.name);
   const run=liveRun(LIVE_DATA,previous);
   // Preserve all public historical runs, their order/media/metrics, and selection.
   DATA=Object.assign({},HISTORY_DATA,{
-    runs:[run,...HISTORY_DATA.runs.filter(r=>r.name!==LIVE_DATA.name)],
+    runs:[run,...history.filter(r=>r.name!==LIVE_DATA.name)],
     generated_at:liveTs(LIVE_DATA.source_ts)+'（训练日志时间）',
     remote:{connected:false,error:'在线状态来自已同步的训练日志；未直接检测GPU连接'}
   });
@@ -2955,7 +3061,7 @@ async function reloadData(manual){
     if(!LIVE_DATA || updated.name!==LIVE_DATA.name || (updated.step>=LIVE_DATA.step && updated.source_ts>=LIVE_DATA.source_ts && updated.controller_ts>=LIVE_DATA.controller_ts)){
       // A CDN can return older evaluation content with an identical training log
       // timestamp. Keep previously verified rows until the newer proof arrives.
-      if(LIVE_DATA && updated.name===LIVE_DATA.name){const finalized=new Map(LIVE_DATA.eval_metrics.map(e=>[e.step,e]));for(const e of updated.eval_metrics){const prior=finalized.get(e.step);if(!prior || e.verified_at>=prior.verified_at) finalized.set(e.step,e);}updated.eval_metrics=[...finalized.values()].sort((a,b)=>a.step-b.step);}
+      if(LIVE_DATA && updated.name===LIVE_DATA.name){const finalized=new Map(LIVE_DATA.eval_metrics.map(e=>[e.step,e]));for(const e of updated.eval_metrics){const prior=finalized.get(e.step);if(!prior || e.verified_at>=prior.verified_at) finalized.set(e.step,e);}updated.eval_metrics=[...finalized.values()].sort((a,b)=>a.step-b.step);const samples=new Map(LIVE_DATA.sample_manifest.map(e=>[e.step,e]));for(const e of updated.sample_manifest)samples.set(e.step,e);updated.sample_manifest=[...samples.values()].sort((a,b)=>a.step-b.step);}
       LIVE_DATA=updated;
     }
     lastRefreshTs=Date.now();
