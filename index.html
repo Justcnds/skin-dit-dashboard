@@ -1110,7 +1110,7 @@
         <div class="badge-groups" id="runChips"></div>
       </div>
       <div class="header-actions">
-        <span class="sync-pill" id="syncPill"><span class="sdot"></span><span id="syncText" class="num">10s 实时轮询</span></span>
+        <span class="sync-pill" id="syncPill"><span class="sdot"></span><span id="syncText" class="num">10s 在线状态轮询</span></span>
         <button id="btnAuto" class="on" onclick="toggleAuto()">自动刷新: 开</button>
         <button onclick="reloadData(true)">立即刷新</button>
       </div>
@@ -1412,7 +1412,7 @@ function toggleAuto(){
   b.textContent = '自动刷新: ' + (autoRefresh ? '开' : '关');
   const pill = document.getElementById('syncPill');
   pill.classList.toggle('paused', !autoRefresh);
-  document.getElementById('syncText').textContent = autoRefresh ? '10s 实时轮询' : '已暂停轮询';
+  document.getElementById('syncText').textContent = autoRefresh ? '10s 在线状态轮询' : '已暂停轮询';
 }
 
 /* Pixel crisp rendering toggle */
@@ -2796,27 +2796,156 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') stepSample(1);
 });
 
-function reloadData(manual){
-  const old = document.getElementById('dataScript');
-  if (old) old.remove();
-  const sc = document.createElement('script');
-  sc.id = 'dataScript';
-  sc.src = 'data.js?t=' + Date.now();
-  sc.onload = () => {
-    if (window.__DASH_DATA__){
-      DATA = window.__DASH_DATA__;
-      lastRefreshTs = Date.now();
-      renderAll();
-      if (manual){
-        document.getElementById('syncText').textContent = '已刷新';
-        setTimeout(() => {
-          document.getElementById('syncText').textContent = autoRefresh ? '10s 实时轮询' : '已暂停轮询';
-        }, 1200);
-      }
-    }
-  };
-  document.body.appendChild(sc);
+/* DASHBOARD_LIVE_SYNC_V1 */
+const LIVE_NAME = 'a22_scratch_d448_backtext_200k_4090';
+const LIVE_RAW = 'https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/live-status.json';
+const LIVE_API = 'https://api.github.com/repos/Justcnds/skin-dit-dashboard/contents/live-status.json?ref=dashboard-live';
+const LIVE_RUN_RE=/^a[1-9][0-9]{0,2}_[a-z0-9_]{1,100}_4090$/;
+const LIVE_RECOVERY_PHASES=new Set(['none','cpu_verified','cardless_progress','cardless_stale','cardless_stopped']);
+const LIVE_PHASES = new Set(['waiting','recent_training','stopped','stale','complete']);
+let HISTORY_DATA = null, LIVE_DATA = null, LIVE_BUSY = false, LIVE_LAST_API = 0;
+let LIVE_SIGNATURE='', LIVE_LAST_RAW_CHANGE=0, LIVE_RAW_SIGNATURE='', LIVE_RENDER_PHASE='';
+const LIVE_INITIAL_SELECTION=selectedRun;
+const numeric = (v, max=1e10) => typeof v==='number' && Number.isFinite(v) && v>=0 && v<=max ? v : null;
+const validStep = v => Number.isInteger(v) && v>=0 && v<=10000;
+function liveTs(v) {
+  return numeric(v) && v > 0 ? new Date(v*1000).toLocaleString('zh-CN',{hour12:false}) : '暂无';
 }
+function normalizeLive(p){
+  if (!p || p.schema!==1 || typeof p.name!=='string' || !LIVE_RUN_RE.test(p.name) || p.max_steps!==10000 || !validStep(p.step) || !LIVE_PHASES.has(p.phase)) throw new Error('Invalid live telemetry');
+  const steps = a => [...new Set((Array.isArray(a)?a:[]).filter(v=>validStep(v) && v>0 && v<=p.step))].sort((a,b)=>a-b);
+  const h = new Map();
+  for(const o of (Array.isArray(p.loss_history)?p.loss_history.slice(0,10001):[])){
+    if(o && validStep(o.s) && o.s<=p.step && numeric(o.l)!==null) h.set(o.s,o.l);
+  }
+  const a = p.archive || {}, r=p.recovery||{};
+  return {name:p.name, phase:p.phase, step:p.step, max_steps:10000, source_ts:numeric(p.source_ts)||0,
+    controller_stop_ts:numeric(p.controller_stop_ts)||0, archive_interruption:p.archive_interruption===true,
+    loss:numeric(p.loss), lr:numeric(p.lr), sps:numeric(p.sps), vram_mb:numeric(p.vram_mb),
+    elapsed_s:numeric(p.elapsed_s), grad_norm:numeric(p.grad_norm), params_m:numeric(p.params_m),
+    recovery:{cpu_checkpoint_verified:r.cpu_checkpoint_verified===true,phase:LIVE_RECOVERY_PHASES.has(r.phase)?r.phase:'none',observed_ts:numeric(r.observed_ts)||0},
+    loss_history:[...h].sort((a,b)=>a[0]-b[0]).map(([s,l])=>({s,l})),
+    eval_steps_observed:steps(p.eval_steps_observed),
+    archive:{log_visible:a.log_visible===true,status_visible:a.status_visible===true,step_dirs_visible:steps(a.step_dirs_visible)}};
+}
+function liveRun(p, previous){
+  let phase=p.phase;
+  if(phase==='recent_training' && (Date.now()/1000-p.source_ts>150 || p.source_ts>Date.now()/1000+30)) phase='stale';
+  const titles={waiting:'等待训练日志',recent_training:'最近有训练日志更新',stopped:'训练控制器已确认停止',stale:'训练日志暂未更新，等待同步',complete:'训练状态记录已完成'};
+  const pieces=['最后训练日志 '+liveTs(p.source_ts)];
+  if(p.controller_stop_ts && phase==='stopped') pieces.push('停止确认 '+liveTs(p.controller_stop_ts));
+  if(p.archive_interruption) pieces.push('归档异常导致训练中断');
+  if(p.recovery.cpu_checkpoint_verified) pieces.push('1K 权重已通过CPU检查（非云盘归档验收）');
+  let rp=p.recovery.phase;
+  if(rp==='cardless_progress' && Date.now()/1000-p.recovery.observed_ts>150) rp='cardless_stale';
+  if(rp==='cardless_progress') pieces.push('无卡恢复/归档传输有最近日志（非GPU训练）');
+  if(rp==='cardless_stale') pieces.push('无卡恢复归档日志暂未继续更新');
+  if(rp==='cardless_stopped') pieces.push('无卡恢复实例已确认停止');
+  if(rp!=='none') pieces.push('恢复日志 '+liveTs(p.recovery.observed_ts));
+  if(p.eval_steps_observed.length) pieces.push('已观察到评估运行：'+p.eval_steps_observed.map(x=>x+'步').join('、')+'（非验收完成）');
+  if(p.archive.log_visible && p.archive.status_visible) pieces.push('G盘训练日志及状态文件可见');
+  else pieces.push('G盘日志/状态暂未同时可见');
+  pieces.push(p.archive.step_dirs_visible.length ? 'G盘步数目录可见：'+p.archive.step_dirs_visible.join('、')+'（不等于归档校验通过）' : '暂未看到G盘步数归档目录');
+  const lines=p.loss_history.slice(-80).map(v=>`[${p.name.split('_')[0].toUpperCase()}] step ${v.s}/10000 | loss=${v.l}`);
+  return Object.assign({},previous||{}, {
+    name:p.name,source:'AutoLab',arch_group:'auto',arch_label:'自主 A0.x',
+    status:phase==='recent_training'?'live':phase==='complete'?'done':'archived',
+    step:p.step,max_steps:10000,loss:p.loss,lr:p.lr,vram_gb:p.vram_mb===null?null:p.vram_mb/1024,
+    sps:p.sps,params:p.params_m!==null?p.params_m+'M':'',badges:p.params_m!==null?[p.params_m+'M']:[],
+    loss_history:p.loss_history,samples:previous?.samples||[],ckpts:previous?.ckpts||[],ckpt_meta:previous?.ckpt_meta||[],
+    eval_metrics:previous?.eval_metrics||[],card_steps:previous?.card_steps||[],prompts40_steps:previous?.prompts40_steps||[],
+    tail_lines:lines,extra_metrics:{elapsed_s:p.elapsed_s,grad_norm:p.grad_norm,peak_vram_mb:p.vram_mb},updated_ts:p.source_ts,
+    stage:{title:titles[phase],detail:pieces.join(' · '),pct:p.step/100}
+  });
+}
+function showHistoryAndLive(){
+  if(!HISTORY_DATA) return;
+  if(!LIVE_DATA){ DATA=HISTORY_DATA; renderAll(); return; }
+  const previous=HISTORY_DATA.runs.find(r=>r.name===LIVE_DATA.name);
+  const run=liveRun(LIVE_DATA,previous);
+  // Preserve all public historical runs, their order/media/metrics, and selection.
+  DATA=Object.assign({},HISTORY_DATA,{
+    runs:[run,...HISTORY_DATA.runs.filter(r=>r.name!==LIVE_DATA.name)],
+    generated_at:liveTs(LIVE_DATA.source_ts)+'（训练日志时间）',
+    remote:{connected:false,error:'在线状态来自已同步的训练日志；未直接检测GPU连接'}
+  });
+  renderAll();
+}
+function loadPublicHistory(){
+  if(HISTORY_DATA) return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const old=document.getElementById('dataScript'); if(old) old.remove();
+    const sc=document.createElement('script'); sc.id='dataScript';
+    sc.src='data.js?t='+Date.now();
+    const kill=setTimeout(()=>{sc.remove();reject(new Error('History timeout'));},12000);
+    sc.onload=()=>{
+      clearTimeout(kill);
+      if(!window.__DASH_DATA__ || !Array.isArray(window.__DASH_DATA__.runs)) {reject(new Error('History unavailable'));return;}
+      HISTORY_DATA=window.__DASH_DATA__; resolve();
+    };
+    sc.onerror=()=>{clearTimeout(kill);reject(new Error('History unavailable'));};
+    document.body.appendChild(sc);
+  });
+}
+async function getLiveJson(url){
+  const c=new AbortController(); const timeout=setTimeout(()=>c.abort(),8000);
+  try{
+    const r=await fetch(url,{cache:'no-store',signal:c.signal,credentials:'omit'});
+    if(!r.ok) throw new Error('Live response unavailable');
+    return await r.json();
+  } finally{clearTimeout(timeout);}
+}
+async function pollViaApi(){
+  LIVE_LAST_API=Date.now();
+  const meta=await getLiveJson(LIVE_API+'&t='+Date.now());
+  if(meta.encoding!=='base64' || typeof meta.content!=='string') throw new Error('Live fallback unavailable');
+  const raw=Uint8Array.from(atob(meta.content.replace(/\s/g,'')),c=>c.charCodeAt(0));
+  return normalizeLive(JSON.parse(new TextDecoder().decode(raw)));
+}
+async function pollLive(){
+  const local=['localhost','127.0.0.1'].includes(location.hostname);
+  if(local) return normalizeLive(await getLiveJson('live-status.json?t='+Date.now()));
+  let raw;
+  try{ raw=normalizeLive(await getLiveJson(LIVE_RAW+'?t='+Date.now())); }
+  catch(err){
+    if(Date.now()-LIVE_LAST_API<120000) throw err;
+    return pollViaApi();
+  }
+  const signature=JSON.stringify(raw);
+  if(signature!==LIVE_RAW_SIGNATURE){ LIVE_RAW_SIGNATURE=signature; LIVE_LAST_RAW_CHANGE=Date.now(); }
+  // Cloud CDN might hold a prior version even with cache busting. If a recent-training
+  // feed stalls, check the branch Contents API at most once per two minutes.
+  if((raw.phase==='recent_training'||raw.phase==='stale') && Date.now()-LIVE_LAST_RAW_CHANGE>=90000 && Date.now()-LIVE_LAST_API>=120000){
+    try { const fresh=await pollViaApi(); if(fresh.source_ts>=raw.source_ts && fresh.step>=raw.step) return fresh; } catch(e){}
+  }
+  return raw;
+}
+async function reloadData(manual){
+  if(LIVE_BUSY) return;
+  LIVE_BUSY=true;
+  const el=document.getElementById('syncText');
+  try{
+    await loadPublicHistory();
+    const first=!LIVE_DATA;
+    if(!DATA) showHistoryAndLive();
+    const updated=await pollLive();
+    // Never regress when CDN briefly serves an older version.
+    if(!LIVE_DATA || updated.name!==LIVE_DATA.name || (updated.step>=LIVE_DATA.step && updated.source_ts>=LIVE_DATA.source_ts && updated.controller_stop_ts>=LIVE_DATA.controller_stop_ts) || (updated.step>=LIVE_DATA.step && updated.source_ts>LIVE_DATA.source_ts)) LIVE_DATA=updated;
+    lastRefreshTs=Date.now();
+    if(first && !LIVE_INITIAL_SELECTION) selectedRun=LIVE_DATA.name;
+    const nextSignature=JSON.stringify(LIVE_DATA);
+    const actualPhase=(LIVE_DATA.phase==='recent_training' && Date.now()/1000-LIVE_DATA.source_ts>150?'stale':LIVE_DATA.phase)+'/'+(LIVE_DATA.recovery.phase==='cardless_progress' && Date.now()/1000-LIVE_DATA.recovery.observed_ts>150?'cardless_stale':LIVE_DATA.recovery.phase);
+    if(nextSignature!==LIVE_SIGNATURE || actualPhase!==LIVE_RENDER_PHASE || manual){
+      LIVE_SIGNATURE=nextSignature; LIVE_RENDER_PHASE=actualPhase; showHistoryAndLive();
+    }
+    el.textContent=autoRefresh?'10s 在线状态轮询 · 日志更新见时间':'已暂停轮询';
+    if(manual && autoRefresh) el.textContent='已查询在线状态 · 日志更新见时间';
+  } catch(e){
+    if(HISTORY_DATA) showHistoryAndLive();
+    el.textContent=autoRefresh?'在线同步暂未响应 · 保留末次数据':'已暂停轮询';
+  } finally{LIVE_BUSY=false;}
+}
+
 
 /* Init */
 applyPixelated();
