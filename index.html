@@ -1103,6 +1103,9 @@ aside{width:286px;background:linear-gradient(180deg,#121d2b,#0d1623);border-colo
 /* V4.2 exact archived-grid cards. */
 .v42-card-browser{width:100%;grid-column:1/-1}.v42-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px;padding:10px;border:1px solid #30465d;border-radius:12px;background:#101d2d}.v42-tools .v42-search{flex:1;min-width:145px;max-width:340px}.v42-tools .sm{padding:6px 9px}.v42-count{font-size:11px;color:#a8c3d9;margin-left:auto}.v42-segment{display:flex;gap:4px;flex-wrap:wrap}.v42-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.v42-card{background:linear-gradient(145deg,#182a3e,#101c2b);border:1px solid #344c63;border-radius:13px;padding:11px;min-width:0;display:flex;flex-direction:column;gap:8px}.v42-card:hover{border-color:#5ca5a8}.v42-card-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;color:#a8bed1;line-height:1.3}.v42-card-id{font-weight:750;font-size:13px;color:#d7f4f7}.v42-badge{padding:3px 6px;background:#263950;border-radius:6px;color:#c0d6e9}.v42-badge.pass{background:rgba(92,228,169,.12);color:#a8f2d7}.v42-badge.fail{background:rgba(242,140,147,.12);color:#ffc3bb}.v42-crops{display:grid;grid-template-columns:repeat(var(--v42-columns,1),minmax(0,1fr));gap:6px}.v42-crop-wrap{min-width:0}.v42-crop-label{font-size:10px;font-weight:650;color:#9db8cd;margin:0 0 4px;text-align:center}.v42-crop{width:100%;aspect-ratio:var(--v42-ratio,4/3);background-color:#101722;background-repeat:no-repeat;border:1px solid #304257;border-radius:7px;overflow:hidden;image-rendering:pixelated;display:flex;align-items:center;justify-content:center;font-size:10px;color:#8298ad}.v42-crop.loaded{color:transparent}.v42-prompt{font-size:12px;color:#d5e2ec;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}.v42-checks{display:flex;flex-direction:column;gap:4px}.v42-check{font-size:11px;line-height:1.45;display:flex;align-items:flex-start;gap:5px;color:#c1d0df}.v42-check b{width:18px;flex:0 0 18px}.v42-check.pass b{color:#8df8ca}.v42-check.fail b{color:#ff9f9e}.v42-check.pending b{color:#9caec0}.v42-card .sm{align-self:flex-end;margin-top:auto}.v42-no-results{grid-column:1/-1;border:1px dashed #415970;border-radius:12px;padding:22px;text-align:center;color:#9ab2c7;font-size:12px}.v42-modal{display:none;position:fixed;inset:0;background:rgba(3,8,15,.82);z-index:100;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(8px)}.v42-modal.open{display:flex}.v42-modal-inner{width:min(890px,100%);max-height:92vh;overflow:auto;background:#122234;border:1px solid #46617c;border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.55);padding:20px}.v42-modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.v42-modal-head h2{font-size:17px;margin:0}.v42-modal-content .v42-prompt{display:block;overflow:visible;font-size:14px;min-height:0;margin-top:12px}.v42-modal-content .v42-crops{max-width:700px;margin:auto}.v42-modal-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}.v42-legend-model{display:flex;align-items:center;gap:6px}.v42-legend-model small{color:#9db1c4}.v42-multi-bar{max-height:120px;overflow:auto;padding-right:3px}.v42-multi-bar .v4-bar-row{grid-template-columns:minmax(72px,1fr) minmax(38px,1.2fr) auto}.v42-multi-note{font-size:10px;line-height:1.4;color:#95adc5}.v42-card-browser .preview-img{display:none}@media(max-width:1150px){.v42-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.v42-card-grid{grid-template-columns:1fr}.v42-tools{padding:8px;gap:6px}.v42-tools .v42-search{flex:1;min-width:100px;max-width:100%}.v42-count{margin-left:0}.v42-modal{padding:8px}.v42-modal-inner{padding:12px}.v42-card{padding:10px}.v42-card .v42-prompt{-webkit-line-clamp:4}.v42-multi-bar{max-height:150px}}
 
+/* V4.3.2 terminal checkpoint state */
+.v4-milestone.attempted b{background:#d3a36b}.v4-milestone.cancelled b{background:#667788}.v4-milestone.attempted span{color:#ffd49c}.v4-milestone.cancelled span{color:#a6b5c2}.v4-closure-note{margin-top:14px;padding:10px 12px;border-left:3px solid #d3a36b;background:rgba(211,163,107,.08);font-size:12px;line-height:1.6;color:#dfebf3;border-radius:5px}.v4-closure-note strong{color:#b4f0dd}
+
 </style>
 </head>
 <body class="pixelated">
@@ -2825,7 +2828,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') stepSample(1);
 });
 
-/* DASHBOARD_LIVE_SYNC_V4_3_1 */
+/* DASHBOARD_LIVE_SYNC_V4_3_2 */
 const LIVE_NAME = 'a22_scratch_d448_backtext_200k_4090';
 const LIVE_RAW = 'https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/live-status.json';
 const LIVE_RAW_ALT='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/refs/heads/dashboard-live/live-status.json';
@@ -2964,6 +2967,11 @@ function renderLiveSamplePreview(r){
   return true;
 }
 
+function normalizeClosure(p){
+  const c=p.closure;
+  if(!c || p.phase!=='stopped' || c.decision!=='user_ended' || c.reason!=='archive_timeout' || c.last_verified_step!==p.step || !validStep(c.attempted_step) || !validStep(c.cancelled_step) || !(p.step>0 && p.step<c.attempted_step && c.attempted_step<c.cancelled_step && c.cancelled_step===10000) || p.step%1000!==0 || c.attempted_step%1000!==0 || !numeric(c.closed_at)) return null;
+  return {decision:c.decision,reason:c.reason,last_verified_step:p.step,attempted_step:c.attempted_step,cancelled_step:c.cancelled_step,closed_at:c.closed_at};
+}
 function normalizeLive(p){
   if (!p || p.schema!==1 || typeof p.name!=='string' || !LIVE_RUN_RE.test(p.name) || p.max_steps!==10000 || !validStep(p.step) || !LIVE_PHASES.has(p.phase)) throw new Error('Invalid live telemetry');
   const steps = a => [...new Set((Array.isArray(a)?a:[]).filter(v=>validStep(v) && v>0 && v<=p.step))].sort((a,b)=>a-b);
@@ -2973,7 +2981,7 @@ function normalizeLive(p){
   }
   const a = p.archive || {}, r=p.recovery||{}, sampleManifest=normalizeSamples(p.sample_manifest,p.name,p.step),sampleCards=normalizeCards(p.sample_cards,p.step,sampleManifest);
   const perf=new Map();for(const o of (Array.isArray(p.training_history)?p.training_history.slice(0,512):[])){if(!o||!validStep(o.s)||o.s>p.step)continue;const row={s:o.s};for(const k of ['speed','vram','lr']){const v=numeric(o[k]);if(v!==null)row[k]=v;}if(Object.keys(row).length>1)perf.set(o.s,row);}
-  return {name:p.name, phase:p.phase, step:p.step, max_steps:10000, source_ts:numeric(p.source_ts)||0,published_at:numeric(p.published_at)||0,sync_poll_s:p.sync_poll_s===5?5:10,
+  return {name:p.name, phase:p.phase, closure:normalizeClosure(p), step:p.step, max_steps:10000, source_ts:numeric(p.source_ts)||0,published_at:numeric(p.published_at)||0,sync_poll_s:p.sync_poll_s===5?5:10,
     controller_stop_ts:numeric(p.controller_stop_ts)||0,controller_ts:numeric(p.controller_ts)||0,controller_phase:LIVE_CONTROLLER_PHASES.has(p.controller_phase)?p.controller_phase:'none', archive_interruption:p.archive_interruption===true,
     loss:numeric(p.loss), lr:numeric(p.lr), sps:numeric(p.sps), vram_mb:numeric(p.vram_mb),
     elapsed_s:numeric(p.elapsed_s), grad_norm:numeric(p.grad_norm), params_m:numeric(p.params_m),
@@ -2989,7 +2997,8 @@ function liveRun(p, previous){
   const titles={waiting:'等待训练日志',recent_training:'最近有训练日志更新',stopped:'训练控制器已确认停止',stale:'训练日志暂未更新，等待同步',complete:'训练状态记录已完成'};
   const pieces=['最后训练日志 '+liveTs(p.source_ts)];
   if(p.controller_stop_ts && phase==='stopped') pieces.push('停止确认 '+liveTs(p.controller_stop_ts));
-  if(p.archive_interruption) pieces.push('归档异常导致训练中断');
+  if(p.closure) pieces.push('训练于 '+liveTs(p.closure.closed_at)+' 按用户决定结束；最后有效权重 '+p.closure.last_verified_step+' 步；'+p.closure.attempted_step+' 步仅完成内存迭代，保存/归档超时，未形成有效检查点；'+p.closure.cancelled_step+' 步取消');
+  else if(p.archive_interruption) pieces.push('归档异常导致训练中断');
   if(p.recovery.cpu_checkpoint_verified) pieces.push('1K 权重已通过CPU检查（非云盘归档验收）');
   let rp=p.recovery.phase;
   if(rp==='cardless_progress' && Date.now()/1000-p.recovery.observed_ts>150) rp='cardless_stale';
@@ -3015,10 +3024,10 @@ function liveRun(p, previous){
     status:phase==='recent_training'?'live':phase==='complete'?'done':'archived',
     step:p.step,max_steps:10000,loss:p.loss,lr:p.lr,vram_gb:p.vram_mb===null?null:p.vram_mb/1024,
     sps:p.sps,params:p.params_m!==null?p.params_m+'M':'',badges:p.params_m!==null?[p.params_m+'M']:[],
-    loss_history:p.loss_history,training_history:p.training_history,v4_phase:phase,v4_controller_phase:p.controller_phase,v4_controller_ts:p.controller_ts,v43_published_at:p.published_at,samples:previous?.samples||[],ckpts:previous?.ckpts||[],ckpt_meta:previous?.ckpt_meta||[],
+    loss_history:p.loss_history,training_history:p.training_history,v4_phase:phase,v4_closure:p.closure,v4_controller_phase:p.controller_phase,v4_controller_ts:p.controller_ts,v43_published_at:p.published_at,samples:previous?.samples||[],ckpts:previous?.ckpts||[],ckpt_meta:previous?.ckpt_meta||[],
     eval_metrics:p.eval_metrics.map(e=>{const p40=p.p40_metrics.find(x=>x.step===e.step);return p40?Object.assign({},e,{p40_visual_verified:true,p40_items:40,prompts40_fidelity_avg:p40.prompts40_fidelity_avg,prompts40_plausibility_issues:p40.prompts40_plausibility_issues}):e;}),p40_metrics:p.p40_metrics,live_sample_manifest:p.sample_manifest,sample_cards:p.sample_cards,card_steps:previous?.card_steps||[],prompts40_steps:previous?.prompts40_steps||[],
     tail_lines:lines,extra_metrics:{elapsed_s:p.elapsed_s,grad_norm:p.grad_norm,peak_vram_mb:p.vram_mb},updated_ts:p.source_ts,
-    stage:{kind:'live_telemetry',title:titles[phase],detail:pieces.join(' · '),pct:p.step/100}
+    stage:{kind:'live_telemetry',title:p.closure?'按用户决定结束 · '+p.closure.last_verified_step+' 步有效':titles[phase],detail:pieces.join(' · '),pct:p.step/100}
   });
 }
 function freshHistoryRows(){
@@ -3077,6 +3086,10 @@ async function pollViaApi(){
 }
 function preferLive(newer,older){
  if(!older)return newer;
+ if(newer.name===older.name && !!newer.closure!==!!older.closure){
+   const closed=newer.closure?newer:older, open=newer.closure?older:newer;
+   return closed.published_at && (!open.published_at || closed.published_at>=open.published_at) ? closed : open;
+ }
  if(newer.published_at&&older.published_at&&newer.published_at!==older.published_at)return newer.published_at>older.published_at?newer:older;
  if(newer.name!==older.name)return newer;
  return newer.step>=older.step&&newer.source_ts>=older.source_ts&&newer.controller_ts>=older.controller_ts?newer:older;
@@ -3109,7 +3122,10 @@ async function pollLive(){
 }
 function acceptsLivePublication(old,updated){
  if(!old||updated.name!==old.name)return true;
- if(updated.step<old.step)return false;
+ // The one authorized regression is a newer terminal correction from a
+ // logged-only attempt to the last validated checkpoint. Never resurrect it.
+ if(old.closure && !updated.closure)return false;
+ if(updated.step<old.step && !(updated.closure && !old.closure && updated.published_at && (!old.published_at || updated.published_at>=old.published_at)))return false;
  // Actual newer committed publication can include new E/G proof while a copy of
  // source/status or controller timestamp moves backwards. Don't discard proof
  // just because that timestamp is older. Reject older published payloads.
@@ -3132,7 +3148,7 @@ async function reloadData(manual){
     if(acceptsLivePublication(LIVE_DATA,updated)){
       // A CDN can return older evaluation content with an identical training log
       // timestamp. Keep previously verified rows until the newer proof arrives.
-      if(LIVE_DATA && updated.name===LIVE_DATA.name){const finalized=new Map(LIVE_DATA.eval_metrics.map(e=>[e.step,e]));for(const e of updated.eval_metrics){const prior=finalized.get(e.step);if(!prior || e.verified_at>=prior.verified_at) finalized.set(e.step,e);}updated.eval_metrics=[...finalized.values()].sort((a,b)=>a.step-b.step);const samples=new Map(LIVE_DATA.sample_manifest.map(e=>[e.step,e]));for(const e of updated.sample_manifest)samples.set(e.step,e);updated.sample_manifest=[...samples.values()].sort((a,b)=>a.step-b.step);const p40=new Map(LIVE_DATA.p40_metrics.map(e=>[e.step,e]));for(const e of updated.p40_metrics){const before=p40.get(e.step);if(!before||e.verified_at>=before.verified_at)p40.set(e.step,e);}updated.p40_metrics=[...p40.values()].sort((a,b)=>a.step-b.step);const oldCards=LIVE_DATA.sample_cards||{catalogs:{},nodes:[]},newCards=updated.sample_cards||{catalogs:{},nodes:[]};const cards=new Map(oldCards.nodes.map(x=>[x.step,x]));for(const n of newCards.nodes){const prior=cards.get(n.step);cards.set(n.step,prior&&prior.catalog_id===n.catalog_id?Object.assign({},prior,n):n);}updated.sample_cards={catalogs:Object.assign({},oldCards.catalogs,newCards.catalogs),nodes:[...cards.values()].sort((a,b)=>a.step-b.step)};}
+      if(LIVE_DATA && updated.name===LIVE_DATA.name){const finalized=new Map(LIVE_DATA.eval_metrics.map(e=>[e.step,e]));for(const e of updated.eval_metrics){const prior=finalized.get(e.step);if(!prior || e.verified_at>=prior.verified_at) finalized.set(e.step,e);}updated.eval_metrics=[...finalized.values()].filter(e=>e.step<=updated.step).sort((a,b)=>a.step-b.step);const samples=new Map(LIVE_DATA.sample_manifest.map(e=>[e.step,e]));for(const e of updated.sample_manifest)samples.set(e.step,e);updated.sample_manifest=[...samples.values()].filter(e=>e.step<=updated.step).sort((a,b)=>a.step-b.step);const p40=new Map(LIVE_DATA.p40_metrics.map(e=>[e.step,e]));for(const e of updated.p40_metrics){const before=p40.get(e.step);if(!before||e.verified_at>=before.verified_at)p40.set(e.step,e);}updated.p40_metrics=[...p40.values()].filter(e=>e.step<=updated.step).sort((a,b)=>a.step-b.step);const oldCards=LIVE_DATA.sample_cards||{catalogs:{},nodes:[]},newCards=updated.sample_cards||{catalogs:{},nodes:[]};const cards=new Map(oldCards.nodes.map(x=>[x.step,x]));for(const n of newCards.nodes){const prior=cards.get(n.step);cards.set(n.step,prior&&prior.catalog_id===n.catalog_id?Object.assign({},prior,n):n);}updated.sample_cards={catalogs:Object.assign({},oldCards.catalogs,newCards.catalogs),nodes:[...cards.values()].filter(e=>e.step<=updated.step).sort((a,b)=>a.step-b.step)};}
       LIVE_DATA=updated;
     }
     lastRefreshTs=Date.now();
@@ -3178,17 +3194,19 @@ function v4Spark(points,key,color){const all=(Array.isArray(points)?points:[]).m
 }
 function v4Kpi(name,unit,value,digits,points,key,color,foot){return `<article class="v4-kpi"><div class="v4-kpi-head"><span>${name}</span><span class="v4-kpi-unit">最新日志</span></div><div class="v4-kpi-value">${v4Fmt(value,digits)}${unit?`<small>${unit}</small>`:''}</div><div class="v4-kpi-plot">${v4Spark(points,key,color)}</div><div class="v4-kpi-foot">${esc(foot)}</div></article>`;}
 function v4ObservedLabel(r){const live=Array.isArray(r.live_sample_manifest);if(!live)return r.status==='done'?['历史训练完成','']:['历史记录 · 未实时验证','is-stale'];
+ if(r.v4_closure)return ['已主动结束 · '+v4StepLabel(r.v4_closure.last_verified_step).toUpperCase()+' 有效',''];
  const phase=r.v4_phase||'stale',cp=r.v4_controller_phase,ct=r.v4_controller_ts||0;
  if(phase!=='stopped'&&ct>0&&Date.now()/1000-ct<150){if(cp==='eval_log')return ['最近 GPU 评估日志','is-active'];if(cp==='node_ready'||cp==='archive_pending')return ['节点归档 / 评测待确认','is-active'];}
  if(phase==='recent_training')return ['近期训练日志已更新','is-active'];if(phase==='stopped')return ['训练控制器确认停止',''];if(phase==='complete')return ['训练状态记录完成',''];return ['等待后续训练日志','is-stale'];}
-function v4StatusLabel(r){if(Array.isArray(r.live_sample_manifest)){const p=r.v4_phase;if(p==='recent_training')return '日志更新';if(p==='stopped')return '已停止';if(p==='complete')return '已完成';return '等待日志';}return statusLabel(r['status']);}
+function v4StatusLabel(r){if(Array.isArray(r.live_sample_manifest)){if(r.v4_closure)return '已主动结束';const p=r.v4_phase;if(p==='recent_training')return '日志更新';if(p==='stopped')return '已停止';if(p==='complete')return '已完成';return '等待日志';}return statusLabel(r['status']);}
 function v4InitNav(){if(V4_NAV_READY)return;V4_NAV_READY=true;const main=document.getElementById('mainScroll');if(!main)return;let ticking=false;const update=()=>{ticking=false;let active='v4Overview';for(const id of ['v4Overview','v4LossCard','evalCard','previewCard','v4RecordCard']){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=95)active=id;}document.querySelectorAll('.v4-nav button').forEach(b=>b.classList.toggle('active',b.dataset.target===active));};main.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});update();}
 function v4RenderOverview(r){const host=document.getElementById('v4Overview');if(!host||!r)return;document.body.classList.add('v4-ready');v4InitNav();
  const n=v4Number(r.step)||0,max=v4Number(r.max_steps)||0,pct=max?Math.min(100,Math.max(0,n/max*100)):0;
  const live=Array.isArray(r.live_sample_manifest);const sampleSteps=new Set((r.live_sample_manifest||[]).map(x=>x.step)),reviewSteps=new Set((r.eval_metrics||[]).filter(x=>x.visual_review_verified===true&&x.pa_method==='vlm_checklist').map(x=>x.step));
  const lastSample=Math.max(0,...sampleSteps),lastReview=Math.max(0,...reviewSteps);const [status,cls]=v4ObservedLabel(r);
  const interval=max>0?Math.max(1000,Math.ceil(max/12000)*1000):1000;const slots=max?Array.from({length:Math.ceil(max/interval)},(_,i)=>Math.min(max,(i+1)*interval)):[];
- const milestones=slots.map(s=>{const k=reviewSteps.has(s)?'reviewed':sampleSteps.has(s)?'archived':s<=n?'logged':'';const label=k==='reviewed'?'正式视觉评测已验证':k==='archived'?'真实采样归档已验证':k==='logged'?'已记录训练步数':'尚无训练日志';return `<div class="v4-milestone ${k}" title="${v4StepLabel(s)} · ${label}"><b></b><span>${v4StepLabel(s)}</span></div>`;}).join('');
+ const c=r.v4_closure;
+ const milestones=slots.map(s=>{const k=c&&s===c.attempted_step?'attempted':c&&s===c.cancelled_step?'cancelled':reviewSteps.has(s)?'reviewed':sampleSteps.has(s)?'archived':s<=n?'logged':'';const label=k==='attempted'?'已尝试，未保存有效权重':k==='cancelled'?'已取消':k==='reviewed'?'正式视觉评测已验证':k==='archived'?'真实采样归档已验证':k==='logged'?'已记录训练步数':'尚无训练日志';return `<div class="v4-milestone ${k}" title="${v4StepLabel(s)} · ${label}"><b></b><span>${v4StepLabel(s)}</span></div>`;}).join('');
  const samples=live?sampleSteps.size:(r.samples||[]).length;const reviews=live?reviewSteps.size:v4MainRows(r).length;
  const archiveTitle=live?'采样归档':'历史采样记录';const reviewTitle=live?'PA-12 正式视觉':'历史评测节点';
  const p40Rows=v41P40Rows(r),lastP40=p40Rows.at(-1)?.row;
@@ -3196,13 +3214,14 @@ function v4RenderOverview(r){const host=document.getElementById('v4Overview');if
  const archiveNote=live?(lastSample?`最新 ${v4StepLabel(lastSample)} · E/G SHA 已校验`:'等待真实归档'):'静态历史记录';
  const reviewNote=live?(lastReview?`最新 ${v4StepLabel(lastReview)} · 视觉项已核验`:'等待逐项审核'):'历史评测，PA 初筛不算正式命中';
  const ts=r.updated_ts?liveTs(r.updated_ts):'暂无';const observed=r.v4_controller_phase||'';
+ const closeNote=c?`<div class="v4-closure-note"><strong>最后有效检查点 ${v4StepLabel(c.last_verified_step)}</strong><br>${v4StepLabel(c.attempted_step)}：仅内存迭代，保存/归档超时，未形成有效检查点。<br>${v4StepLabel(c.cancelled_step)}：已取消。云端已停止。</div>`:'';
  const phaseNotes={train_log:'训练步进日志',eval_log:'GPU 评估日志',node_ready:'自动评估已完成，等待归档 / 视觉核验',archive_pending:'E / G 传输，服务器归档待核验',provider_boot:'实例启动记录（非训练证明）',stopped:'实际停止确认',none:''};
  const lossPoints=r.loss_history||[],perf=r.training_history||[];const lossLast=v4Number(r.loss),speed=v4Number(r.sps),vram=v4Number(r.vram_gb),lr=v4Number(r.lr);
  const lastLoss=lossPoints.slice(-20).filter(x=>v4Number(x.l)!==null);const delta=lastLoss.length>=2?lastLoss.at(-1).l-lastLoss[0].l:null;
  const perfCount=k=>perf.filter(x=>v4Number(x[k])!==null).length;const speedNote=perfCount('speed')>=2?`${Math.min(40,perfCount('speed'))} 个真实速度点`:'仅末次速度；未记录连续采样';
  const eta=live&&r.v4_phase==='recent_training'&&speed>0&&max>n?`按末次训练速度，剩余约 ${Math.ceil((max-n)/speed/60)} 分钟（不含评估 / 归档）`:'';
  const detail=r.stage?.detail||'';const wasOpen=host.querySelector('details')?.open===true;
- host.innerHTML=`<section class="v4-hero"><div><div class="v4-kicker">TRAINING OVERVIEW · ${esc(v4RunLabel(r.name))}</div><div class="v4-hero-title"><div class="v4-hero-step">${n.toLocaleString('zh-CN')}<em>/ ${max?max.toLocaleString('zh-CN'):'—'} 步</em></div><div class="v4-hero-pct">${pct.toFixed(1)}%</div></div><div class="v4-hero-progress" role="progressbar" aria-label="训练进度" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%"></span></div><div class="v4-milestones" style="--milestones:${Math.max(1,slots.length)}">${milestones}</div><div class="v4-legend"><span><i class="v4-dot" style="background:#376778"></i>训练有记录</span>${live?'<span><i class="v4-dot" style="background:#57c8b8"></i>3D 已归档</span><span><i class="v4-dot" style="background:#77eed0"></i>PA-12已核验</span>':''}<span><i class="v4-dot" style="background:#1d2a3e;border:1px solid #3c4e67"></i>待完成</span></div></div><div class="v4-hero-right"><div><div class="v4-phase ${cls}"><span class="v4-phase-dot"></span>${status}</div><div class="v4-hero-note">${esc(phaseNotes[observed]||'状态来自日志 / 归档，非直接 GPU 连接探测')}<br>源日志 ${esc(ts)}${live?`<br>发布端 ${r.v43_published_at?esc(liveTs(r.v43_published_at)):'预览 / 旧版未记录'} · 网页5s查询`:''}</div></div><div class="v4-facts"><div class="v4-fact"><div class="v4-fact-label">${archiveTitle}</div><b>${samples}${live?`<small>/ ${slots.length} 节点</small>`:''}</b><div class="v4-fact-sub">${archiveNote}</div></div><div class="v4-fact"><div class="v4-fact-label">${reviewTitle}</div><b>${reviews}${live?`<small>/ ${slots.length} 节点</small>`:''}</b><div class="v4-fact-sub">${reviewNote}</div></div>${p40Fact}</div>${eta?`<div class="v4-hero-foot">${eta}</div>`:'<div class="v4-hero-foot">训练、归档与评分独立；原始传输和GitHub CDN可能延迟。</div>'}${detail?`<details class="v4-details-mini"${wasOpen?' open':''}><summary>查看实际阶段证据与状态备注</summary><p>${esc(detail)}</p></details>`:''}</div></section><div class="v4-kpi-grid">${v4Kpi('训练 Loss','',lossLast,5,lossPoints,'l',V4_CUR,delta===null?'暂无可比较的 Loss 记录':`最近 ${lastLoss.length} 点 Δ ${delta>=0?'+':''}${delta.toFixed(4)} · 原始日志`)}${v4Kpi('训练速度','it/s',speed,2,perf,'speed','#a9a2ff',speedNote)}${v4Kpi('日志显存','GB',vram,2,perf,'vram','#79aef0',perfCount('vram')>=2?'日志显存记录 · 非当前 GPU 探测':'仅末次显存记录')}${v4Kpi('学习率','',lr,6,perf,'lr','#f0bd7e',perfCount('lr')>=2?'真实 LR 日志轨迹':'末次记录；无连续曲线')}</div>`;
+ host.innerHTML=`<section class="v4-hero"><div><div class="v4-kicker">TRAINING OVERVIEW · ${esc(v4RunLabel(r.name))}</div><div class="v4-hero-title"><div class="v4-hero-step">${n.toLocaleString('zh-CN')}<em>/ ${max?max.toLocaleString('zh-CN'):'—'} 步</em></div><div class="v4-hero-pct">${pct.toFixed(1)}%</div></div><div class="v4-hero-progress" role="progressbar" aria-label="训练进度" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%"></span></div><div class="v4-milestones" style="--milestones:${Math.max(1,slots.length)}">${milestones}</div><div class="v4-legend"><span><i class="v4-dot" style="background:#376778"></i>训练有记录</span>${live?'<span><i class="v4-dot" style="background:#57c8b8"></i>3D 已归档</span><span><i class="v4-dot" style="background:#77eed0"></i>PA-12已核验</span>':''}${c?'<span><i class="v4-dot" style="background:#d3a36b"></i>已尝试未保存</span><span><i class="v4-dot" style="background:#667788"></i>已取消</span>':'<span><i class="v4-dot" style="background:#1d2a3e;border:1px solid #3c4e67"></i>待完成</span>'}</div>${closeNote}</div><div class="v4-hero-right"><div><div class="v4-phase ${cls}"><span class="v4-phase-dot"></span>${status}</div><div class="v4-hero-note">${esc(phaseNotes[observed]||'状态来自日志 / 归档，非直接 GPU 连接探测')}<br>源日志 ${esc(ts)}${live?`<br>发布端 ${r.v43_published_at?esc(liveTs(r.v43_published_at)):'预览 / 旧版未记录'} · 网页5s查询`:''}</div></div><div class="v4-facts"><div class="v4-fact"><div class="v4-fact-label">${archiveTitle}</div><b>${samples}${live?`<small>/ ${slots.length} 节点</small>`:''}</b><div class="v4-fact-sub">${archiveNote}</div></div><div class="v4-fact"><div class="v4-fact-label">${reviewTitle}</div><b>${reviews}${live?`<small>/ ${slots.length} 节点</small>`:''}</b><div class="v4-fact-sub">${reviewNote}</div></div>${p40Fact}</div>${eta?`<div class="v4-hero-foot">${eta}</div>`:'<div class="v4-hero-foot">训练、归档与评分独立；原始传输和GitHub CDN可能延迟。</div>'}${detail?`<details class="v4-details-mini"${wasOpen?' open':''}><summary>查看实际阶段证据与状态备注</summary><p>${esc(detail)}</p></details>`:''}</div></section><div class="v4-kpi-grid">${v4Kpi('训练 Loss','',lossLast,5,lossPoints,'l',V4_CUR,delta===null?'暂无可比较的 Loss 记录':`最近 ${lastLoss.length} 点 Δ ${delta>=0?'+':''}${delta.toFixed(4)} · 原始日志`)}${v4Kpi('训练速度','it/s',speed,2,perf,'speed','#a9a2ff',speedNote)}${v4Kpi('日志显存','GB',vram,2,perf,'vram','#79aef0',perfCount('vram')>=2?'日志显存记录 · 非当前 GPU 探测':'仅末次显存记录')}${v4Kpi('学习率','',lr,6,perf,'lr','#f0bd7e',perfCount('lr')>=2?'真实 LR 日志轨迹':'末次记录；无连续曲线')}</div>`;
 }
 function v4MetricTrend(metric,cur,ref,selectedStep){
  const cv=cur.map(x=>({s:x.row.step,v:v4MetricValue(x.row,metric)})),rv=ref.map(x=>({s:x.row.step,v:v4MetricValue(x.row,metric)}));
