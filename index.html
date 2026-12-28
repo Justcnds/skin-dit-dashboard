@@ -2072,7 +2072,7 @@ function renderSelector(){
   const archCounts = { all: eligible.length, manual: 0, auto: 0, flash: 0 };
   eligible.forEach(r => { archCounts[runArch(r)]++; });
   document.getElementById('selectorArchTabs').innerHTML = [
-    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
+    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
   ].map(([k, lbl]) => `<span class="pill-tab ${selectorArch===k?'on':''}" onclick="setSelectorArch('${k}')">${lbl}<span class="cnt">${archCounts[k]}</span></span>`).join('');
 
   // Status filter tabs
@@ -2126,7 +2126,7 @@ function renderSidebar(){
   const archCounts = { all: DATA.runs.length, manual: 0, auto: 0, flash: 0 };
   DATA.runs.forEach(r => { archCounts[runArch(r)]++; });
   document.getElementById('sidebarArchTabs').innerHTML = [
-    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
+    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
   ].map(([k, lbl]) => `<span class="pill-tab ${sidebarArch===k?'on':''}" onclick="setSidebarArch('${k}')">${lbl}<span class="cnt">${archCounts[k]}</span></span>`).join('');
 
   const counts = { all: DATA.runs.length, live: 0, done: 0, archived: 0 };
@@ -2837,7 +2837,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') stepSample(1);
 });
 
-/* DASHBOARD_LIVE_SYNC_V4_4_2_FLASH */
+/* DASHBOARD_LIVE_SYNC_V4_4_3_FLASH */
 const LIVE_NAME = 'a22_scratch_d448_backtext_200k_4090';
 const LIVE_RAW = 'https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/live-status.json';
 const LIVE_RAW_ALT='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/refs/heads/dashboard-live/live-status.json';
@@ -3327,18 +3327,19 @@ const V42_TOGGLE_COMPARE=toggleCompare,V42_REMOVE_COMPARE=removeCompare,V42_APPL
 toggleCompare=function(...args){V42_TOGGLE_COMPARE(...args);renderEvalTable();};removeCompare=function(...args){V42_REMOVE_COMPARE(...args);renderEvalTable();};applyPreset=function(...args){V42_APPLY_PRESET(...args);renderEvalTable();};
 
 /* DASHBOARD_FLASH_FAMILY — local RTX 4060 experiments, no synthetic records. */
-const FLASH_RE=/^(?:af|a-f)([0-9]{2,3})(?:[_-]seed([0-9]{1,4}))?_[a-z0-9_]{1,80}_4060$/i;
-const FLASH_IMAGE_RE=/^flash_samples\/((?:af|a-f)[0-9]{2,3}(?:[_-]seed[0-9]{1,4})?_[a-z0-9_]{1,80}_4060)\/step_([0-9]{6})\/(preview|p40_cfg1|p40_rescaled|mixed20|pa12_p1|pa12_p2)_([a-f0-9]{16})\.png$/i;
+const FLASH_RE=/^(?:af|a-f)([0-9]{2,3})(?:[_-]seed([0-9]{1,4}))?_[a-z0-9_]{1,80}_4060(?:_r([2-9]|[1-9][0-9]{1,2}))?$/i;
+const FLASH_IMAGE_RE=/^flash_samples\/((?:af|a-f)[0-9]{2,3}(?:[_-]seed[0-9]{1,4})?_[a-z0-9_]{1,80}_4060(?:_r(?:[2-9]|[1-9][0-9]{1,2}))?)\/step_([0-9]{6})\/(preview|p40_cfg1|p40_rescaled|mixed20|pa12_p1|pa12_p2)_([a-f0-9]{16})\.png$/i;
 const FLASH_SCOPE='A-F 小模型 · 本地 RTX 4060 Laptop · 固定短预算（4,096 训练 / 512 验证样本）';
 const FLASH_NOTE='仅在同族、同样本、同训练预算和同评测口径下比较。A0.x/V 全尺寸长训练不属于同一排行榜。';
 const FLASH_PLAN_TEXT='A-F01 · A0.22 忠实缩小基线（规划）';
 function isFlash(r){return !!r && r.arch_group==='flash' && FLASH_RE.test(r.name);}
 function flashArchClass(r){return isFlash(r)?'arch-flash':runArch(r)==='auto'?'arch-auto':'arch-manual';}
-function flashArchShort(r){return isFlash(r)?'A-F':runArch(r)==='auto'?'A0.x':'V1.x';}
-function flashArchText(r){return isFlash(r)?'Flash A-F · 小模型':runArch(r)==='auto'?'自主 A0.x':'手动 V 系列';}
+function flashIdentity(name){const m=String(name).match(FLASH_RE);return m?{config:'A-F'+m[1],seed:m[2]||null,attempt:Number(m[3]||1)}:null;}
+function flashArchShort(r){const id=isFlash(r)?flashIdentity(r.name):null;return id?id.config+' R'+id.attempt:runArch(r)==='auto'?'A0.x':'V1.x';}
+function flashArchText(r){const id=isFlash(r)?flashIdentity(r.name):null;return id?'Flash '+id.config+' · 第'+id.attempt+'次尝试':runArch(r)==='auto'?'自主 A0.x':'手动 V 系列';}
 function flashScopeMatches(r){const selected=DATA?.runs?.find(x=>x.name===selectedRun);return isFlash(r)===isFlash(selected);}
-const FLASH_COLOR_ORIGINAL=runColor;runColor=function(name){const m=String(name).match(FLASH_RE);return m?['#ffc069','#ff91ba','#f3d275','#df9cfc','#f7a48a','#f0b341'][((Number(m[1])-1)%6+6)%6]:FLASH_COLOR_ORIGINAL(name);};
-const FLASH_V4LABEL=v4RunLabel;v4RunLabel=function(name){const m=String(name).match(FLASH_RE);return m?'A-F'+m[1]+(m[2]?'-seed'+m[2]:''):FLASH_V4LABEL(name);};
+const FLASH_COLOR_ORIGINAL=runColor;runColor=function(name){const m=String(name).match(FLASH_RE);return m?['#ffc069','#ff91ba','#f3d275','#df9cfc','#f7a48a','#f0b341'][((Number(m[1])-1+Number(m[3]||1)-1)%6+6)%6]:FLASH_COLOR_ORIGINAL(name);};
+const FLASH_V4LABEL=v4RunLabel;v4RunLabel=function(name){const m=String(name).match(FLASH_RE);return m?'A-F'+m[1]+(m[2]?'-seed'+m[2]:'')+(m[3]?'-R'+m[3]:''):FLASH_V4LABEL(name);};
 function normalizeFlashRuns(rows){
  const out=new Map();
  for(const p of (Array.isArray(rows)?rows.slice(0,99):[])){
@@ -3372,7 +3373,7 @@ showHistoryAndLive=function(){
  if(!HISTORY_DATA)return;
  const history=freshHistoryRows();
  if(!LIVE_DATA){DATA=Object.assign({},HISTORY_DATA,{runs:history,remote:{connected:false,error:'历史快照；当前实时GPU连接未验证'}});renderAll();return;}
- const previous=HISTORY_DATA.runs.find(r=>r.name===LIVE_DATA.name),main=liveRun(LIVE_DATA,previous),flash=(LIVE_DATA.flash_runs||[]).map(flashRun),names=new Set([main.name,...flash.map(r=>r.name)]);
+ const previous=HISTORY_DATA.runs.find(r=>r.name===LIVE_DATA.name),main=liveRun(LIVE_DATA,previous),flash=(LIVE_DATA.flash_runs||[]).map(flashRun).sort((a,b)=>(b.status==='live')-(a.status==='live')||((flashIdentity(a.name)?.config||'').localeCompare(flashIdentity(b.name)?.config||''))||((flashIdentity(b.name)?.attempt||1)-(flashIdentity(a.name)?.attempt||1))),names=new Set([main.name,...flash.map(r=>r.name)]);
  DATA=Object.assign({},HISTORY_DATA,{runs:[main,...flash,...history.filter(r=>!names.has(r.name))],flash_plan:LIVE_DATA.flash_plan,generated_at:liveTs(Math.max(LIVE_DATA.source_ts,...flash.map(r=>r.updated_ts)))+'（训练日志时间）',remote:{connected:false,error:'在线状态来自已同步的训练日志；未直接检测GPU连接'}});
  renderAll();
 };
@@ -3409,7 +3410,7 @@ v4RenderOverview=function(r){
  const n=r.step,max=r.max_steps,pct=Math.min(100,n/max*100),loss=r.loss_history||[],perf=r.training_history||[],m=(r.flash_samples||[]),e=r.eval_metrics||[];
  const nodes=[...new Set([...m.map(x=>x.step),...e.map(x=>x.step)])].sort((a,b)=>a-b);
  const stop=r.flash_user_stop,stopNote=stop?`<div class="v4-closure-note"><strong>用户主动停止 · ${n.toLocaleString('zh-CN')}/${max.toLocaleString('zh-CN')} 步，未完成</strong><br>停止确认 ${esc(liveTs(stop.ended_at))}。${stop.checkpoint_count===0?' 无已保存检查点。':' 本地检查点 '+stop.checkpoint_count+' 个。'}${stop.evaluation_complete?' 自动评估完成。':' 未完成自动评估，不显示虚构评分。'}</div>`:'';
- host.innerHTML=`<section class="v4-hero flash-hero"><div><div class="v4-kicker">FLASH / LOCAL EXPERIMENT · ${esc(v4RunLabel(r.name))}</div><div class="v4-hero-title"><div class="v4-hero-step">${n.toLocaleString('zh-CN')}<em>/ ${max.toLocaleString('zh-CN')} 步</em></div><div class="v4-hero-pct">${pct.toFixed(1)}%</div></div><div class="v4-hero-progress" role="progressbar" aria-label="Flash 实际训练进度" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%"></span></div><div class="flash-comparison-note">${FLASH_SCOPE}<br>${FLASH_NOTE}</div>${stopNote}<div class="flash-nodes">${nodes.length?nodes.map(s=>`<span>${v4StepLabel(s)} · ${m.some(x=>x.step===s)?'本地采样 SHA':''}${m.some(x=>x.step===s)&&e.some(x=>x.step===s)?' / ':''}${e.some(x=>x.step===s)?'本地评测':''}</span>`).join(''):'尚无真实评测或采样节点'}</div></div><div class="v4-hero-right"><div><div class="v4-phase ${r.flash_phase==='recent_training'?'is-active':r.flash_phase==='stale'?'is-stale':''}"><span class="v4-phase-dot"></span>${v4StatusLabel(r)}</div><div class="v4-hero-note">本地 RTX 4060 Laptop · 未直接探测 GPU<br>源日志 ${esc(liveTs(r.updated_ts))} · 网页5s查询</div></div><div class="v4-facts"><div class="v4-fact"><div class="v4-fact-label">本地生成图节点</div><b>${m.length}</b><div class="v4-fact-sub">仅真实 PNG / SHA，不代表 G 归档</div></div><div class="v4-fact"><div class="v4-fact-label">本地评测节点</div><b>${e.length}</b><div class="v4-fact-sub">无正式 PA/P40 实判则不计分</div></div></div></div></section><div class="v4-kpi-grid">${v4Kpi('训练 Loss','',r.loss,5,loss,'l','#ffc069','真实短预算日志 · 最多64点，原始日志留存')}${v4Kpi('训练速度','it/s',r.sps,2,perf,'speed','#ffa9ba','本地日志，不是实时 GPU 监测')}${v4Kpi('日志显存','GB',r.vram_gb,2,perf,'vram','#79aef0','本地 RTX 4060 Laptop')}${v4Kpi('学习率','',r.lr,6,perf,'lr','#f0bd7e','真实 LR 日志')}</div>`;
+ host.innerHTML=`<section class="v4-hero flash-hero"><div><div class="v4-kicker">FLASH / LOCAL EXPERIMENT · ${esc(flashArchShort(r))} · 相同配置独立尝试</div><div class="v4-hero-title"><div class="v4-hero-step">${n.toLocaleString('zh-CN')}<em>/ ${max.toLocaleString('zh-CN')} 步</em></div><div class="v4-hero-pct">${pct.toFixed(1)}%</div></div><div class="v4-hero-progress" role="progressbar" aria-label="Flash 实际训练进度" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%"></span></div><div class="flash-comparison-note">${FLASH_SCOPE}<br>${FLASH_NOTE}</div>${stopNote}<div class="flash-nodes">${nodes.length?nodes.map(s=>`<span>${v4StepLabel(s)} · ${m.some(x=>x.step===s)?'本地采样 SHA':''}${m.some(x=>x.step===s)&&e.some(x=>x.step===s)?' / ':''}${e.some(x=>x.step===s)?'本地评测':''}</span>`).join(''):'尚无真实评测或采样节点'}</div></div><div class="v4-hero-right"><div><div class="v4-phase ${r.flash_phase==='recent_training'?'is-active':r.flash_phase==='stale'?'is-stale':''}"><span class="v4-phase-dot"></span>${v4StatusLabel(r)}</div><div class="v4-hero-note">本地 RTX 4060 Laptop · 未直接探测 GPU<br>源日志 ${esc(liveTs(r.updated_ts))} · 网页5s查询</div></div><div class="v4-facts"><div class="v4-fact"><div class="v4-fact-label">本地生成图节点</div><b>${m.length}</b><div class="v4-fact-sub">仅真实 PNG / SHA，不代表 G 归档</div></div><div class="v4-fact"><div class="v4-fact-label">本地评测节点</div><b>${e.length}</b><div class="v4-fact-sub">无正式 PA/P40 实判则不计分</div></div></div></div></section><div class="v4-kpi-grid">${v4Kpi('训练 Loss','',r.loss,5,loss,'l','#ffc069','真实短预算日志 · 最多64点，原始日志留存')}${v4Kpi('训练速度','it/s',r.sps,2,perf,'speed','#ffa9ba','本地日志，不是实时 GPU 监测')}${v4Kpi('日志显存','GB',r.vram_gb,2,perf,'vram','#79aef0','本地 RTX 4060 Laptop')}${v4Kpi('学习率','',r.lr,6,perf,'lr','#f0bd7e','真实 LR 日志')}</div>`;
 };
 let FLASH_PREVIEW_RUN='',FLASH_PREVIEW_KEY='';
 const FLASH_PREVIEW=renderPreview;
