@@ -1114,6 +1114,69 @@ aside{width:286px;background:linear-gradient(180deg,#121d2b,#0d1623);border-colo
 .flash-nodes{display:flex;flex-wrap:wrap;gap:7px;color:#b1bdcc;font-size:11px;margin-top:12px}.flash-nodes span{padding:5px 8px;border:1px solid #6c573b;border-radius:6px;color:#ffd4a0}
 #flashSampleGallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#flashSampleGallery>.sub{grid-column:1/-1}#flashSampleGallery .preview-img{width:100%;cursor:zoom-in;object-fit:contain}
 @media(max-width:680px){#flashSampleGallery{grid-template-columns:1fr}}
+/* V4.5: phone-first workspace, no desktop sidebar or horizontal scrolling. */
+#mobileDashboard{display:none}
+body.mobile-dashboard-mode{display:block!important;min-width:0!important;width:100%!important;min-height:100vh;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;background:#0b141f;color:#edf4fa;font-size:14px}
+body.mobile-dashboard-mode>#sidebar,body.mobile-dashboard-mode>#mainScroll,body.mobile-dashboard-mode>.sidebar-backdrop,body.mobile-dashboard-mode>#zoomModal{display:none!important}
+body.mobile-dashboard-mode #mobileDashboard{display:block;width:100%;max-width:720px;margin:0 auto;padding:0 12px 20px;box-sizing:border-box;min-height:100dvh;overflow-x:clip}
+#mobileDashboard *{box-sizing:border-box;min-width:0}
+#mobileDashboard button,#mobileDashboard select{font:inherit;touch-action:manipulation}
+.mob-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px 2px 12px}
+.mob-header h1{font-size:23px;line-height:1.2;letter-spacing:-.04em;margin:4px 0 0}
+.mob-eyebrow{font-size:9px;font-weight:750;letter-spacing:.12em;color:#9aaff8;text-transform:uppercase;overflow-wrap:anywhere}
+.mob-head-actions{display:flex;align-items:center;gap:6px}
+.mob-sync{font-size:10px;white-space:nowrap;color:#78dca9}
+.mob-tabs{position:sticky;top:0;z-index:10;background:#0b141f;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px 0 10px}
+.mob-tab{border:1px solid #2e4157;background:#152235;color:#b8c9d9;border-radius:9px;height:42px;min-width:0;font-weight:650;font-size:13px}
+.mob-tab.on{background:#eee0bf;border-color:#ecc580;color:#282017;box-shadow:0 2px 9px #0004}
+.mob-content{display:flex;flex-direction:column;gap:12px}
+.mob-card{padding:14px 12px;background:linear-gradient(150deg,#18283a,#121d2b);border:1px solid #31495f;border-radius:14px;overflow:hidden;box-shadow:0 4px 18px #050c1533}
+.mob-card h2{font-size:18px;letter-spacing:-.025em;line-height:1.3;margin:0;overflow-wrap:anywhere}
+.mob-card h3{font-size:13px;color:#bbcad9;margin:13px 0 4px}
+.mob-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0}
+.mob-state{font-size:10px;font-weight:700;white-space:normal;text-align:right;border:1px solid #64748b;background:#223248;color:#f4deb2;border-radius:7px;padding:5px 7px;max-width:47%}
+.mob-state.live{color:#97ffcd;background:#17543e44;border-color:#338466}
+.mob-hero{border-color:#756043}.mob-hero .mob-eyebrow{color:#e3b772}
+.mob-step{display:flex;align-items:baseline;gap:5px;margin:14px 0 7px;flex-wrap:wrap}
+.mob-step b{font-variant-numeric:tabular-nums;font-size:40px;letter-spacing:-.05em;line-height:1}
+.mob-step span{color:#b5c4d6;font-size:13px;font-weight:650;white-space:nowrap}
+.mob-step strong{margin-left:auto;color:#ffc069;font-size:17px;font-variant-numeric:tabular-nums}
+.mob-progress{height:9px;border-radius:8px;overflow:hidden;background:#25374a}.mob-progress i{display:block;height:100%;background:linear-gradient(90deg,#f3a24f,#ffe0a5);border-radius:8px}
+.mob-smallrow{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#a9b9cc;margin:10px 0 9px;overflow-wrap:anywhere}
+.mob-kpis,.mob-score-grid{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mob-score-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mob-metric{min-width:0;min-height:78px;padding:9px 8px;border:1px solid #3b5063;border-radius:10px;background:#0d1828aa;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.mob-metric span{color:#b3c4d6;font-size:11px;font-weight:600;line-height:1.35}
+.mob-metric b{color:#f7fafb;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.04em;overflow-wrap:anywhere}
+.mob-kpis .mob-metric b{font-size:15px}.mob-metric small{color:#a4b2c1;font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+.mob-strict{border-color:#8b684d}.mob-strict b{color:#ffd393}
+.mob-note,.mob-empty,.mob-info{font-size:12px;line-height:1.55;color:#aebfd1;overflow-wrap:anywhere;margin:8px 0}
+.mob-info{border-radius:8px;background:#322b205c;border:1px solid #5c4c37;padding:9px;color:#e9d5b4;margin-bottom:0}
+.mob-hsv{display:flex;justify-content:space-between;gap:8px;padding:10px;border:1px dashed #526174;border-radius:9px;color:#b4c7d9;font-size:11px;margin-top:9px;line-height:1.4}
+.mob-hsv b{color:#b5d0ef;white-space:nowrap}
+.mob-pill{min-height:36px;border:1px solid #4c6175;background:#1b2a3e;color:#d8e7f6;border-radius:8px;padding:5px 8px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.25;font-size:11px!important}
+.mob-pill.on{background:#6b4f2d;color:#fff1d7;border-color:#c18e4c}
+.mob-segment{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+#mobileDashboard select{width:100%;max-width:100%;height:42px;background:#0e1c2d;color:#edf4fa;border:1px solid #425c76;padding:6px 9px;border-radius:8px;margin:6px 0 0;white-space:nowrap;text-overflow:ellipsis}
+.mob-item-heading{display:flex;align-items:center;justify-content:space-between;margin:8px 0 5px;font-size:12px}
+.mob-prompt{font-size:14px;line-height:1.55;margin:6px 0 10px;overflow-wrap:anywhere;color:#edf3fa}
+.mob-skin-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;cursor:pointer}
+.mob-skin-box>span{font-size:10px;font-weight:700;color:#a9bed0;display:block;text-align:center;margin-bottom:4px}
+.mob-skin{width:100%;background:#0c1726;border:1px solid #3c5168;border-radius:9px;background-repeat:no-repeat;image-rendering:pixelated;color:#9ab0c7;display:flex;justify-content:center;align-items:center;font-size:10px;text-align:center;overflow:hidden;min-height:100px}
+.mob-skin.loaded{color:transparent}
+.mob-observed,.mob-check{border:1px solid #634e37;background:#2e241a64;border-radius:9px;padding:9px;margin-top:9px}
+.mob-observed b,.mob-check strong{font-size:12px;color:#f2d1a1}.mob-observed p,.mob-check p{font-size:12px;line-height:1.5;color:#c8d3e0;margin:4px 0 0;overflow-wrap:anywhere}
+.mob-check.fail{border-color:#6f454b;background:#5328314a}.mob-check.fail strong{color:#ffaeb3}.mob-check.pass{border-color:#42765d;background:#15382b}.mob-check.pass strong{color:#9ce3b8}
+.mob-arrows{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.mob-arrows button{height:40px;background:#263b4e;border:1px solid #456279;color:#e6f0f9;border-radius:8px;font-weight:650}.mob-arrows button:disabled{opacity:.46}
+.mob-chart{width:100%;height:auto;background:#0a1522;border-radius:9px;display:block;margin:8px 0;overflow:visible}
+.mob-runlist{display:flex;flex-direction:column;gap:6px;max-width:100%}.mob-runitem{width:100%;display:flex;justify-content:space-between;text-align:left;gap:8px;padding:11px 8px;border:1px solid #3b4e63;background:#152335;color:#dbebf7;border-radius:8px;min-height:53px}
+.mob-runitem span{display:flex;flex-direction:column;gap:4px;min-width:0}.mob-runitem span:last-child{text-align:right}.mob-runitem b{font-size:12px;overflow-wrap:anywhere}.mob-runitem small{font-size:10px;color:#abc0d5}
+.mob-footer{font-size:10px;color:#9cb0c5;text-align:center;padding:8px 2px 20px;line-height:1.5}.mob-footer a{display:inline-block;margin-left:6px;color:#ffd094}
+.mob-modal{position:fixed;inset:0;z-index:9999;background:#03070dd9;display:flex;align-items:center;justify-content:center;padding:10px}
+.mob-modal-inner{width:min(100%,650px);max-height:95dvh;overflow-y:auto;background:#142435;border:1px solid #60768b;border-radius:12px;padding:12px}
+.mob-modal-inner h2{font-size:14px;line-height:1.5;overflow-wrap:anywhere;margin:8px 0}
+@media(max-width:360px){body.mobile-dashboard-mode #mobileDashboard{padding-inline:8px}.mob-header h1{font-size:19px}.mob-step b{font-size:34px}.mob-metric b{font-size:17px}.mob-kpis .mob-metric b{font-size:13px}}
 
 </style>
 </head>
@@ -2072,7 +2135,7 @@ function renderSelector(){
   const archCounts = { all: eligible.length, manual: 0, auto: 0, flash: 0 };
   eligible.forEach(r => { archCounts[runArch(r)]++; });
   document.getElementById('selectorArchTabs').innerHTML = [
-    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
+    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
   ].map(([k, lbl]) => `<span class="pill-tab ${selectorArch===k?'on':''}" onclick="setSelectorArch('${k}')">${lbl}<span class="cnt">${archCounts[k]}</span></span>`).join('');
 
   // Status filter tabs
@@ -2126,7 +2189,7 @@ function renderSidebar(){
   const archCounts = { all: DATA.runs.length, manual: 0, auto: 0, flash: 0 };
   DATA.runs.forEach(r => { archCounts[runArch(r)]++; });
   document.getElementById('sidebarArchTabs').innerHTML = [
-    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
+    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
   ].map(([k, lbl]) => `<span class="pill-tab ${sidebarArch===k?'on':''}" onclick="setSidebarArch('${k}')">${lbl}<span class="cnt">${archCounts[k]}</span></span>`).join('');
 
   const counts = { all: DATA.runs.length, live: 0, done: 0, archived: 0 };
@@ -2683,7 +2746,7 @@ function renderEvalTable(){
         ? ` · P40语义 ${Number(latest.prompts40_fidelity_avg).toFixed(2)}/10${latest.prompts40_plausibility_issues!=null?' (异常'+latest.prompts40_plausibility_issues+')':''}`
         : '';
       const paSubTxt = isVlmPa
-        ? (latest.pa_checks===36 && Number.isInteger(latest.pa_passed) ? `${latest.pa_passed}/${latest.pa_checks} 项视觉逐项实判 · G盘归档与视觉记录SHA已校验` : `左右方位 ${fmtPct(latest.pa_lr_spatial_pct,1)} · 背面 ${fmtPct(latest.pa_back_pct,1)}<br>颜色绑定 ${fmtPct(latest.pa_color_pct,1)}${p40Txt}`)
+        ? (latest.pa_checks===36 && Number.isInteger(latest.pa_passed) ? `${latest.pa_passed}/${latest.pa_checks} 项视觉逐项实判 · ${isFlash(curRun)?'独立视觉证据SHA已校验':'G盘归档与视觉记录SHA已校验'}` : `左右方位 ${fmtPct(latest.pa_lr_spatial_pct,1)} · 背面 ${fmtPct(latest.pa_back_pct,1)}<br>颜色绑定 ${fmtPct(latest.pa_color_pct,1)}${p40Txt}`)
         : `已禁显示脚本HSV假分；仅展示视觉模型看3D图0/1实判结果${p40Txt}`;
       const opts = ems.map((e, i) => `<option value="${i}"${i===curState.idx?' selected':''}>${esc(evalStepLabel(e))}${e.aesthetic_avg!=null?' · P105 '+Number(e.aesthetic_avg).toFixed(2):''}</option>`).join('');
       const switcher = `<div style="display:inline-flex;align-items:center;gap:4px">
@@ -2837,7 +2900,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') stepSample(1);
 });
 
-/* DASHBOARD_LIVE_SYNC_V4_4_4_FLASH */
+/* DASHBOARD_LIVE_SYNC_V4_5_MOBILE */
 const LIVE_NAME = 'a22_scratch_d448_backtext_200k_4090';
 const LIVE_RAW = 'https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/live-status.json';
 const LIVE_RAW_ALT='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/refs/heads/dashboard-live/live-status.json';
@@ -3320,7 +3383,7 @@ function v42AtStep(series,step){const rows=series.rows;if(!rows.length)return nu
 function v42Trend(metric,series,selectedStep){const all=series.map(s=>({...s,points:s.rows.map(x=>({s:x.row.step,v:v4MetricValue(x.row,metric)}))}));const valid=all.flatMap(s=>s.points).filter(o=>o.v!==null);if(!valid.length)return '<div class="v4-empty-plot" style="height:88px">没有实际同项数值</div>';const hi=metric.id==='clean'?Math.min(100,Math.max(.5,...valid.map(x=>x.v))*1.15):metric.max??Math.max(1e-6,...valid.map(x=>x.v))*1.12;const minX=Math.min(...valid.map(x=>x.s)),maxX=Math.max(minX+1000,...valid.map(x=>x.s));const W=270,H=105,L=34,R=10,T=8,B=20;const x=s=>L+(s-minX)/(maxX-minX)*(W-L-R),y=v=>T+(hi-v)/hi*(H-T-B);let markup='';for(let i=0;i<3;i++){const value=hi*(2-i)/2,yy=y(value);markup+=`<line x1="${L}" x2="${W-R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#38506a" stroke-opacity=".55" stroke-width=".8" stroke-dasharray="3 3"/><text x="${L-4}" y="${(yy+3).toFixed(1)}" fill="#88a0b7" font-size="9" text-anchor="end">${value>=10?value.toFixed(0):value.toFixed(value<1?2:1)}</text>`;}for(const s of [minX,Math.round((minX+maxX)/2000)*1000,maxX].filter((s,i,a)=>i===0||s!==a[i-1]))markup+=`<text x="${x(s).toFixed(1)}" y="${H-4}" fill="#88a0b7" font-size="9" text-anchor="middle">${v4StepLabel(s)}</text>`;for(const s of all){let d='',open=false,dots='';for(const o of s.points){if(o.v===null){open=false;continue;}const xx=x(o.s),yy=y(o.v);d+=(open?' L':' M')+xx.toFixed(1)+','+yy.toFixed(1);open=true;dots+=`<circle cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${o.s===selectedStep?3.6:2.1}" fill="${s.color}" stroke="#142437" stroke-width="1"><title>${esc(v4RunLabel(s.run.name))} ${v4StepLabel(o.s)} · ${v4Fmt(o.v,metric.digits,metric.unit)}</title></circle>`;}if(d)markup+=`<g data-run="${escAttr(s.run.name)}"><path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.main?2.3:1.7}" stroke-linecap="round" stroke-linejoin="round" ${s.main?'':`stroke-dasharray="${s.index%3+3} 3"`}/>${dots}</g>`;}return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${metric.title} · 所选模型 · 独立实际量纲">${markup}</svg>`;}
 function v42BarGroup(metric,series,step,current,reference){const records=series.map(s=>{const row=s.main?current:v42AtStep(s,step);return {s,row,value:v4MetricValue(row,metric)};});const vals=records.map(x=>x.value).filter(x=>x!==null);const scale=metric.id==='clean'?Math.min(100,Math.max(.1,...vals)*1.2):metric.max??Math.max(1e-8,...vals)*1.08;let different=false;const bars=records.map(({s,row,value})=>{if(row&&row.step!==step)different=true;return v4CompareRow((reference?.name===s.run.name?'★ ':'')+v4RunLabel(s.run.name)+' '+(row?v4StepLabel(row.step):'无记录'),value,metric,scale,s.color);}).join('');return `<div class="v4-compare-bars v42-multi-bar">${bars}</div><div class="v42-multi-note" style="margin-top:7px">${different?'部分模型不同步数，仅供参考':'同一步数 · 缺失不补零'} · 0–${v4Fmt(scale,metric.id==='clean'?2:metric.max?0:metric.digits,metric.unit)}</div>`;}
 function v42Legend(series){return `<div class="v4-eval-legend">${series.map(s=>`<span class="v42-legend-model"><i class="v4-legend-line" style="background:${s.color}"></i>${esc(v4RunLabel(s.run.name))} <small>${s.rows.length?s.rows.length+' 节点':'无评测'}</small></span>`).join('')}<span>颜色与上方 Loss 选中模型一致 · Δ 对比本模型前一真实节点</span></div>`;}
-function v42P40Panel(run,series,reference){const rows=v41P40Rows(run),selected=rows.find(x=>x.row.step===V41_P40_FOCUS.get(run.name))||rows.at(-1),current=selected?.row||null,step=current?.step||Math.max(1000,Math.floor(run.step/1000)*1000),prior=rows.filter(x=>x.row.step<step).at(-1)?.row||null;const all=series.map(s=>({...s,rows:v41P40Rows(s.run)}));const options=rows.map(x=>`<option value="${x.row.step}"${x===selected?' selected':''}>${v4StepLabel(x.row.step)} · ${x.verified?'正式已核验':'历史记录'}</option>`).join('');const head=`<div class="v41-p40-head"><div><div class="v41-p40-title">P40 独立正式视觉评分 · 40 题</div><div class="v41-p40-rule">每题 0–10 分；≤4 计入异常。与 PA-12 独立，不混算。</div></div><select id="v41P40Focus" class="v4-select" ${rows.length?'':'disabled'}>${options||'<option>当前等待P40正式审核</option>'}</select></div>`;const defs=[{id:'p40_score',key:'prompts40_fidelity_avg',title:'40题语义平均分',direction:'higher',digits:3,unit:'/10',max:10,directionText:'↑ 越高越好'},{id:'p40_issues',key:'prompts40_plausibility_issues',title:'低分异常题数',direction:'lower',digits:0,unit:'/40',max:40,directionText:'↓ 越少越好'}];return `<section class="v41-p40-panel">${head}${v42Legend(all)}<div class="v41-p40-panels">${defs.map(metric=>`<div class="v41-p40-metric"><div class="v4-metric-title"><span>${metric.title}</span><span class="v4-metric-direction">${metric.directionText}</span></div><div class="v4-metric-value">${v4Fmt(v4MetricValue(current,metric),metric.digits)}<small>${metric.unit}</small>${v4Delta(metric,v4MetricValue(current,metric),v4MetricValue(prior,metric))}</div><div class="v41-p40-chart">${v42Trend(metric,all,step)}</div>${v42BarGroup(metric,all,step,current,reference)}</div>`).join('')}</div><div class="${selected?.verified?'v41-p40-verified':'v41-p40-historical'}">${selected?.verified?'40题实际视觉审核及E/G SHA已核验；缺失的比较模型不补值':'当前正式P40未完整或为静态历史记录；不以HSV或PA补分'}</div></section>`;}
+function v42P40Panel(run,series,reference){const rows=v41P40Rows(run),selected=rows.find(x=>x.row.step===V41_P40_FOCUS.get(run.name))||rows.at(-1),current=selected?.row||null,step=current?.step||Math.max(1000,Math.floor(run.step/1000)*1000),prior=rows.filter(x=>x.row.step<step).at(-1)?.row||null;const all=series.map(s=>({...s,rows:v41P40Rows(s.run)}));const options=rows.map(x=>`<option value="${x.row.step}"${x===selected?' selected':''}>${v4StepLabel(x.row.step)} · ${x.verified?'正式已核验':'历史记录'}</option>`).join('');const head=`<div class="v41-p40-head"><div><div class="v41-p40-title">P40 独立正式视觉评分 · 40 题</div><div class="v41-p40-rule">每题 0–10 分；≤4 计入异常。与 PA-12 独立，不混算。</div></div><select id="v41P40Focus" class="v4-select" ${rows.length?'':'disabled'}>${options||'<option>当前等待P40正式审核</option>'}</select></div>`;const defs=[{id:'p40_score',key:'prompts40_fidelity_avg',title:'40题语义平均分',direction:'higher',digits:3,unit:'/10',max:10,directionText:'↑ 越高越好'},{id:'p40_issues',key:'prompts40_plausibility_issues',title:'低分异常题数',direction:'lower',digits:0,unit:'/40',max:40,directionText:'↓ 越少越好'}];return `<section class="v41-p40-panel">${head}${v42Legend(all)}<div class="v41-p40-panels">${defs.map(metric=>`<div class="v41-p40-metric"><div class="v4-metric-title"><span>${metric.title}</span><span class="v4-metric-direction">${metric.directionText}</span></div><div class="v4-metric-value">${v4Fmt(v4MetricValue(current,metric),metric.digits)}<small>${metric.unit}</small>${v4Delta(metric,v4MetricValue(current,metric),v4MetricValue(prior,metric))}</div><div class="v41-p40-chart">${v42Trend(metric,all,step)}</div>${v42BarGroup(metric,all,step,current,reference)}</div>`).join('')}</div><div class="${selected?.verified?'v41-p40-verified':'v41-p40-historical'}">${selected?.verified?(isFlash(run)?'40题独立实际视觉审核及原始证据SHA已核验；G视觉receipt另行核验':'40题实际视觉审核及E/G SHA已核验；缺失的比较模型不补值'):'当前正式P40未完整或为静态历史记录；不以HSV或PA补分'}</div></section>`;}
 v4RenderEval=function(){const host=document.getElementById('v4EvalViz');if(!host||!DATA)return;const run=DATA.runs.find(r=>r.name===selectedRun);if(!run)return;const active=v42Active(run),series=v42Series(active,v4MainRows),cur=series[0].rows,selected=cur.find(x=>x.idx===selEvalIdx[run.name])||cur.at(-1),e=selected?.row||null,step=e?.step||Math.max(1000,Math.floor(run.step/1000)*1000),prior=cur.filter(x=>x.row.step<step).at(-1)?.row||null;const candidates=active.slice(1),reference=candidates.find(x=>x.name===V4_REFERENCE_BY_RUN.get(run.name))||candidates[0]||null;const options=cur.map(x=>`<option value="${x.idx}" ${x===selected?'selected':''}>${v4StepLabel(x.row.step)} · EMA 主线</option>`).join('');const refs=candidates.map(x=>`<option value="${escAttr(x.name)}" ${reference?.name===x.name?'selected':''}>${esc(v4RunLabel(x.name)+' · '+shortRunName(x.name))}</option>`).join('');const controls=`<div class="v4-eval-head"><div><div class="v4-eval-heading">评测趋势与所选模型对比 · ${active.length} 个模型</div><div class="v4-eval-sub">直接同步上方 Loss 列表；每项独立量纲、每条曲线真实节点。★ 参考只标注基准，不限制其他模型。</div></div><div class="v4-eval-control"><label for="v4NodeFocus">评测节点</label><select id="v4NodeFocus" class="v4-select" ${cur.length?'':'disabled'}>${options||'<option>当前待正式评测</option>'}</select><label for="v4RefFocus">★ 参考基准</label><select id="v4RefFocus" class="v4-select" ${candidates.length?'':'disabled'}>${refs||'<option>上方添加模型</option>'}</select></div></div>`;const cards=V4_METRICS.map((metric,i)=>{const v=v4MetricValue(e,metric),prev=v4MetricValue(prior,metric);return `<article class="v4-metric-card"><div><div class="v4-metric-title"><span><span class="v4-metric-num">0${i+1}</span>${metric.title}</span><span class="v4-metric-direction">${metric.directionText}</span></div><div class="v4-metric-value">${v4Fmt(v,metric.digits)}${metric.unit?`<small>${metric.unit}</small>`:''}${v4Delta(metric,v,prev)}</div><div class="v4-metric-sub">${esc(metric.sub(e))}</div></div><div class="v4-metric-chart">${v42Trend(metric,series,step)}</div><div>${v42BarGroup(metric,series,step,e,reference)}</div></article>`;}).join('');host.innerHTML=controls+v42Legend(series)+`<div class="v4-eval-grid">${cards}</div>`+v42P40Panel(run,series,reference);document.getElementById('v4NodeFocus').onchange=ev=>setEvalStepIdx(run.name,ev.target.value);document.getElementById('v4RefFocus').onchange=ev=>{V4_REFERENCE_BY_RUN.set(run.name,ev.target.value);v4RenderEval();};v41BindP40(run);};
 // Compare-selection actions previously only refreshed Loss. Refresh every eval panel too.
 const V42_TOGGLE_COMPARE=toggleCompare,V42_REMOVE_COMPARE=removeCompare,V42_APPLY_PRESET=applyPreset;
@@ -3343,20 +3406,29 @@ const FLASH_V4LABEL=v4RunLabel;v4RunLabel=function(name){const m=String(name).ma
 function normalizeFlashRuns(rows){
  const out=new Map();
  for(const p of (Array.isArray(rows)?rows.slice(0,99):[])){
-  if(!p||p.family!=='flash'||p.gpu!=='RTX 4060 Laptop'||!FLASH_RE.test(p.name)||!validStep(p.max_steps)||p.max_steps<=0||!validStep(p.step)||p.step<=0||p.step>p.max_steps||!['recent_training','stale','stopped','complete'].includes(p.phase))continue;
+  if(!p||p.family!=='flash'||p.gpu!=='RTX 4060 Laptop'||!FLASH_RE.test(p.name)||!validStep(p.max_steps)||p.max_steps<=0||!validStep(p.step)||p.step<=0||p.step>p.max_steps||!['recent_training','stale','stopped','complete','evaluating','restoring','waiting_archive'].includes(p.phase))continue;
   const history=new Map();for(const x of (Array.isArray(p.loss_history)?p.loss_history.slice(0,10001):[])){if(x&&validStep(x.s)&&x.s>0&&x.s<=p.step&&numeric(x.l)!==null)history.set(x.s,{s:x.s,l:x.l});}
   if(!history.has(p.step))continue;
   const perf=new Map();for(const x of (Array.isArray(p.training_history)?p.training_history.slice(0,512):[])){if(!x||!validStep(x.s)||x.s<=0||x.s>p.step)continue;const z={s:x.s};for(const k of ['speed','vram','lr'])if(numeric(x[k])!==null)z[k]=x[k];if(Object.keys(z).length>1)perf.set(z.s,z);}
-  const evals=new Map();for(const x of (Array.isArray(p.eval_metrics)?p.eval_metrics.slice(0,30):[])){if(!x||!validStep(x.step)||x.step<=0||x.step>p.step||x.local_eval_verified!==true)continue;const e={step:x.step,name:v4RunLabel(p.name)+' · '+x.step,is_swa:false,local_eval_verified:true};for(const k of LIVE_EVAL_FIELDS)if(numeric(x[k])!==null)e[k]=x[k];if(Object.keys(e).length>4)evals.set(e.step,e);}
+  const evals=new Map();for(const x of (Array.isArray(p.eval_metrics)?p.eval_metrics.slice(0,30):[])){if(!x||!validStep(x.step)||x.step<=0||x.step>p.step||x.local_eval_verified!==true)continue;const e={step:x.step,name:v4RunLabel(p.name)+' · '+x.step,is_swa:false,local_eval_verified:true};for(const k of LIVE_EVAL_FIELDS)if(numeric(x[k])!==null)e[k]=x[k];if(numeric(x.pa_hsv_pct,100)!==null&&x.pa_hsv_checks===36){e.pa_hsv_pct=x.pa_hsv_pct;e.pa_hsv_checks=36;}if(x.mixed20_tiers&&['超短','短词','中等','长词'].every(k=>numeric(x.mixed20_tiers[k],10)!==null))e.mixed20_tiers=Object.fromEntries(['超短','短词','中等','长词'].map(k=>[k,x.mixed20_tiers[k]]));if(Object.keys(e).length>4)evals.set(e.step,e);}
   const samples=new Map();for(const x of (Array.isArray(p.sample_manifest)?p.sample_manifest.slice(0,30):[])){if(!x||!validStep(x.step)||x.step<=0||x.step>p.step||x.local_sample_verified!==true)continue;const assets={};for(const [kind,v] of Object.entries(x.assets||{}).slice(0,6)){const m=typeof v?.path==='string'?v.path.match(FLASH_IMAGE_RE):null;if(m&&m[1]===p.name&&Number(m[2])===x.step&&m[3]===kind&&typeof v.sha256==='string'&&/^[0-9a-f]{64}$/.test(v.sha256)&&v.sha256.slice(0,16)===m[4]&&Number.isInteger(v.width)&&v.width>=256&&v.width<=4096&&Number.isInteger(v.height)&&v.height>=256&&v.height<=4096)assets[kind]=v.path;}if(Object.keys(assets).length)samples.set(x.step,{step:x.step,assets});}
   const u=p.user_stop,stop=p.phase==='stopped'&&u&&u.final_step===p.step&&numeric(u.ended_at)!==null&&Number.isInteger(u.checkpoint_count)&&u.checkpoint_count>=0&&u.checkpoint_count<=1000&&typeof u.evaluation_complete==='boolean'?{ended_at:u.ended_at,final_step:u.final_step,checkpoint_count:u.checkpoint_count,evaluation_complete:u.evaluation_complete}:null;
   const g=p.resource_stop,cp=g?.checkpoint_step,expectedFiles=Number.isInteger(cp)?new Set([`step_${String(cp).padStart(6,'0')}.pt`,`ema_bf16_step_${String(cp).padStart(6,'0')}.pt`,`ema_mid_bf16_step_${String(cp).padStart(6,'0')}.pt`]):new Set();
   const files=Array.isArray(g?.checkpoint_files)?g.checkpoint_files:[],safeFiles=files.filter(v=>v&&expectedFiles.has(v.file)&&Number.isInteger(v.size)&&v.size>0&&v.size<=1024*1024*1024);
   const guard=p.phase==='stopped'&&g&&g.final_step===p.step&&validStep(cp)&&cp>0&&cp<=p.step&&g.uncheckpointed_steps===p.step-cp&&g.checkpoint_count===3&&safeFiles.length===3&&new Set(safeFiles.map(v=>v.file)).size===3&&numeric(g.ended_at)!==null&&numeric(g.ram_free_gib,3)!==null&&g.ram_free_gib<3&&g.ram_floor_gib===3&&g.evaluation_complete===false?{ended_at:g.ended_at,final_step:p.step,checkpoint_step:cp,checkpoint_count:3,checkpoint_files:safeFiles.map(v=>({file:v.file,size:v.size})),uncheckpointed_steps:g.uncheckpointed_steps,ram_free_gib:g.ram_free_gib,ram_floor_gib:3,evaluation_complete:false}:null;
+  const reviewRows=new Map();for(const v of (Array.isArray(p.visual_reviews)?p.visual_reviews.slice(0,30):[])){
+    if(!v||!evals.has(v.step)||!samples.has(v.step)||typeof v.receipt_sha256!=='string'||!/^[a-f0-9]{64}$/.test(v.receipt_sha256)||v.p40_score_cfg!=='rescaled_cfg2_5_gi'||!Array.isArray(v.p40)||v.p40.length!==40||!Array.isArray(v.pa12)||v.pa12.length!==12||!Array.isArray(v.mixed20)||v.mixed20.length!==20)continue;
+    if(v.p40.some((x,i)=>x.id!==i+1||!v42SafePrompt(x.prompt)||!v42SafePrompt(x.observed,400)||!Number.isInteger(x.score)||x.score<0||x.score>10)||v.pa12.some((x,i)=>x.id!==i+1||!v42SafePrompt(x.prompt)||!Array.isArray(x.checks)||x.checks.length!==3||x.checks.some((y,j)=>y.index!==j||!v42SafePrompt(y.criterion,400)||!v42SafePrompt(y.observed,400)||typeof y.passed!=='boolean'))||v.mixed20.some((x,i)=>x.id!==i+1||!v42SafePrompt(x.prompt)))continue;
+    const passed=v.pa12.reduce((a,x)=>a+x.checks.filter(y=>y.passed).length,0),avg=v.p40.reduce((a,x)=>a+x.score,0)/40,low=v.p40.filter(x=>x.score<=4).length;
+    if(v.strict_pa_passed!==passed||v.strict_pa_total!==36||Math.abs(v.strict_pa_percent-passed/36*100)>.001||Math.abs(v.p40_visual_avg-avg)>.00001||v.p40_low_count!==low)continue;
+    const safe={step:v.step,receipt_sha256:v.receipt_sha256,reviewed_at:numeric(v.reviewed_at)||0,strict_pa_passed:passed,strict_pa_total:36,strict_pa_percent:passed/36*100,p40_visual_avg:avg,p40_low_count:low,p40_score_cfg:v.p40_score_cfg,p40:v.p40.map(x=>({id:x.id,prompt:x.prompt,group:v42SafePrompt(x.group,80)?x.group:'',score:x.score,observed:x.observed})),pa12:v.pa12.map(x=>({id:x.id,prompt:x.prompt,checks:x.checks.map(y=>({index:y.index,criterion:y.criterion,passed:y.passed,observed:y.observed}))})),mixed20:v.mixed20.map(x=>({id:x.id,prompt:x.prompt,group:v42SafePrompt(x.group,80)?x.group:''}))};
+    reviewRows.set(v.step,safe);const e=evals.get(v.step);Object.assign(e,{pa_method:'vlm_checklist',pa_passed:passed,pa_checks:36,pa_overall_pct:passed/36*100,visual_review_verified:true,local_visual_review_verified:true,prompts40_fidelity_avg:avg,prompts40_plausibility_issues:low});
+  }
+  const done=p.completion,completion=done&&done.training_complete===true&&done.checkpoint_step===p.step&&p.step===p.max_steps&&numeric(done.steady_median_it_s)!==null?{checkpoint_step:p.step,steady_median_it_s:done.steady_median_it_s,training_complete:true,automated_eval_complete:done.automated_eval_complete===true,archive_verified_count:Number.isInteger(done.archive_verified_count)&&done.archive_verified_count>0?done.archive_verified_count:0,checkpoint_files:(Array.isArray(done.checkpoint_files)?done.checkpoint_files:[]).filter(v=>typeof v?.file==='string'&&/^(?:step|ema_bf16_step|ema_mid_bf16_step|phema_075_bf16_step|phema_085_bf16_step)_[0-9]{6}\.pt$/.test(v.file)&&Number.isInteger(v.size)&&v.size>0&&v.size<=1024*1024*1024).map(v=>({file:v.file,size:v.size}))}:null;
   const id=flashIdentity(p.name),ri=p.resume_info,parentName=id.segment===2?p.name.replace(/_s2$/i,''):p.name.replace(/_s[0-9]+$/i,'_s'+(id.segment-1)),parent=out.get(parentName);
   let resume=null;
-  if(id.segment>1){if(!ri||ri.segment!==id.segment||ri.parent_name!==parentName||!parent?.resource_stop||ri.previous_logged_step!==parent.step||ri.from_step!==parent.resource_stop.checkpoint_step||p.step<=ri.from_step||[...history.values()].some(r=>r.s<=ri.from_step))continue;resume={segment:id.segment,parent_name:parentName,from_step:ri.from_step,previous_logged_step:ri.previous_logged_step};}
-  out.set(p.name,{name:p.name,family:'flash',gpu:'RTX 4060 Laptop',phase:p.phase,user_stop:stop,resource_stop:guard,resume_info:resume,step:p.step,max_steps:p.max_steps,source_ts:numeric(p.source_ts)||0,loss:history.get(p.step).l,lr:numeric(p.lr),sps:numeric(p.sps),vram_mb:numeric(p.vram_mb),elapsed_s:numeric(p.elapsed_s),params_m:numeric(p.params_m),loss_history:[...history.values()].sort((a,b)=>a.s-b.s),training_history:[...perf.values()].sort((a,b)=>a.s-b.s),eval_metrics:[...evals.values()].sort((a,b)=>a.step-b.step),sample_manifest:[...samples.values()].sort((a,b)=>a.step-b.step)});
+  if(id.segment>1){const same=parent?.resource_stop&&ri?.from_step===parent.resource_stop.checkpoint_step&&p.max_steps===parent.max_steps,extend=parent?.completion&&parent.phase==='complete'&&ri?.from_step===parent.completion.checkpoint_step&&p.max_steps>parent.max_steps&&parent.completion.checkpoint_files.length===5;if(!ri||ri.segment!==id.segment||ri.parent_name!==parentName||!(same||extend)||ri.previous_logged_step!==parent.step||p.step<=ri.from_step||[...history.values()].some(r=>r.s<=ri.from_step))continue;resume={segment:id.segment,parent_name:parentName,from_step:ri.from_step,previous_logged_step:ri.previous_logged_step};}
+  out.set(p.name,{name:p.name,family:'flash',gpu:'RTX 4060 Laptop',phase:p.phase,user_stop:stop,resource_stop:guard,resume_info:resume,completion,visual_reviews:[...reviewRows.values()].sort((a,b)=>a.step-b.step),step:p.step,max_steps:p.max_steps,source_ts:numeric(p.source_ts)||0,loss:history.get(p.step).l,lr:numeric(p.lr),sps:numeric(p.sps),vram_mb:numeric(p.vram_mb),elapsed_s:numeric(p.elapsed_s),params_m:numeric(p.params_m),loss_history:[...history.values()].sort((a,b)=>a.s-b.s),training_history:[...perf.values()].sort((a,b)=>a.s-b.s),eval_metrics:[...evals.values()].sort((a,b)=>a.step-b.step),sample_manifest:[...samples.values()].sort((a,b)=>a.step-b.step)});
  }
  return [...out.values()];
 }
@@ -3367,13 +3439,13 @@ acceptsLivePublication=function(old,next){
  if(!FLASH_ACCEPT(old,next))return false;
  if(!old||next.name!==old.name)return true;
  const rows=new Map((next.flash_runs||[]).map(r=>[r.name,r]));
- for(const p of old.flash_runs||[]){const r=rows.get(p.name);if(!r||r.step<p.step||(p.user_stop&&JSON.stringify(r.user_stop)!==JSON.stringify(p.user_stop))||(p.resource_stop&&JSON.stringify(r.resource_stop)!==JSON.stringify(p.resource_stop))||(p.resume_info&&JSON.stringify(r.resume_info)!==JSON.stringify(p.resume_info)))return false;for(const field of ['eval_metrics','sample_manifest'])if(p[field].some(x=>!r[field].some(y=>y.step===x.step)))return false;}
+ for(const p of old.flash_runs||[]){const r=rows.get(p.name);if(!r||r.step<p.step||(p.user_stop&&JSON.stringify(r.user_stop)!==JSON.stringify(p.user_stop))||(p.resource_stop&&JSON.stringify(r.resource_stop)!==JSON.stringify(p.resource_stop))||(p.resume_info&&JSON.stringify(r.resume_info)!==JSON.stringify(p.resume_info)))return false;for(const field of ['eval_metrics','sample_manifest','visual_reviews'])if(p[field].some(x=>!r[field].some(y=>y.step===x.step)))return false;}
  return true;
 };
-function flashPhase(p){return p.phase==='recent_training'&&(Date.now()/1000-p.source_ts>150||p.source_ts>Date.now()/1000+30)?'stale':p.phase;}
+function flashPhase(p){return ['recent_training','evaluating','restoring','waiting_archive'].includes(p.phase)&&p.step<p.max_steps&&(Date.now()/1000-p.source_ts>180||p.source_ts>Date.now()/1000+30)?'stale':p.phase;}
 function flashRun(p){
- const phase=flashPhase(p),labels={recent_training:'近期本地训练日志',stale:'等待后续本地日志',stopped:'本地训练记录已停止',complete:'短预算训练记录完成'};
- return {name:p.name,source:'Flash 本地 RTX 4060 Laptop',arch_group:'flash',arch_label:'Flash A-F',status:phase==='recent_training'?'live':phase==='complete'?'done':'archived',v4_flash:true,flash_phase:phase,flash_user_stop:p.user_stop,flash_resource_stop:p.resource_stop,flash_resume_info:p.resume_info,step:p.step,max_steps:p.max_steps,loss:p.loss,lr:p.lr,sps:p.sps,vram_gb:p.vram_mb===null?null:p.vram_mb/1024,params:p.params_m!==null?p.params_m+'M':'',badges:p.params_m!==null?[p.params_m+'M']:[],loss_history:p.loss_history,training_history:p.training_history,eval_metrics:p.eval_metrics,p40_metrics:[],flash_samples:p.sample_manifest,samples:[],ckpts:p.resource_stop?.checkpoint_files?.map(v=>v.file)||[],ckpt_meta:p.resource_stop?.checkpoint_files?.map(v=>({name:v.file,size_mb:v.size/1024/1024,mtime:p.resource_stop.ended_at}))||[],card_steps:[],prompts40_steps:[],tail_lines:p.loss_history.slice(-80).map(x=>`[${v4RunLabel(p.name)}] step ${x.s}/${p.max_steps} | loss=${x.l}`),extra_metrics:{elapsed_s:p.elapsed_s,peak_vram_mb:p.vram_mb},updated_ts:p.source_ts,stage:{kind:'live_telemetry',title:p.resource_stop?'资源保护停止 · 未完成':p.user_stop?'用户主动停止 · 未完成':labels[phase],detail:FLASH_SCOPE+' · '+FLASH_NOTE+' · '+(p.resume_info?'独立续训段，从 '+p.resume_info.from_step+' 检查点恢复；原段最后日志 '+p.resume_info.previous_logged_step+'，未保存部分重新训练。':p.resource_stop?'物理内存保护触发，最后日志 '+p.step+'/'+p.max_steps+'；停止时已保存并CPU校验 '+p.resource_stop.checkpoint_step+' 步三份权重；后续 '+p.resource_stop.uncheckpointed_steps+' 步未保存，恢复待确认，评估未完成。':p.user_stop?'用户主动停止已确认；最终 '+p.step+'/'+p.max_steps+' 步。'+(p.user_stop.checkpoint_count===0?'无已保存检查点。':p.user_stop.checkpoint_count+' 个本地检查点。')+(p.user_stop.evaluation_complete?'已完成自动评估。':'未完成自动评估。'):'仅真实本地日志，未直接探测GPU连接。'),pct:p.step/p.max_steps*100}};
+ const phase=flashPhase(p),labels={recent_training:'近期本地训练日志',stale:'等待后续本地日志',stopped:'本地训练记录已停止',complete:'训练及自动评测完成',evaluating:'自动评测进行中',restoring:'节点恢复中',waiting_archive:'节点归档待确认'};
+ return {name:p.name,source:'Flash 本地 RTX 4060 Laptop',arch_group:'flash',arch_label:'Flash A-F',status:['recent_training','evaluating','restoring','waiting_archive'].includes(phase)?'live':phase==='complete'?'done':'archived',v4_flash:true,flash_phase:phase,flash_user_stop:p.user_stop,flash_resource_stop:p.resource_stop,flash_resume_info:p.resume_info,flash_completion:p.completion,flash_visual_reviews:p.visual_reviews,step:p.step,max_steps:p.max_steps,loss:p.loss,lr:p.lr,sps:p.sps,vram_gb:p.vram_mb===null?null:p.vram_mb/1024,params:p.params_m!==null?p.params_m+'M':'',badges:p.params_m!==null?[p.params_m+'M']:[],loss_history:p.loss_history,training_history:p.training_history,eval_metrics:p.eval_metrics,p40_metrics:p.visual_reviews.map(v=>({step:v.step,p40_visual_verified:true,p40_items:40,prompts40_fidelity_avg:v.p40_visual_avg,prompts40_plausibility_issues:v.p40_low_count,verified_at:v.reviewed_at,local_visual_review_verified:true})),flash_samples:p.sample_manifest,samples:[],ckpts:(p.completion?.checkpoint_files||p.resource_stop?.checkpoint_files||[]).map(v=>v.file),ckpt_meta:(p.completion?.checkpoint_files||p.resource_stop?.checkpoint_files||[]).map(v=>({name:v.file,size_mb:v.size/1024/1024,mtime:p.resource_stop?.ended_at||null})),card_steps:[],prompts40_steps:[],tail_lines:p.loss_history.slice(-80).map(x=>`[${v4RunLabel(p.name)}] step ${x.s}/${p.max_steps} | loss=${x.l}`),extra_metrics:{elapsed_s:p.elapsed_s,peak_vram_mb:p.vram_mb},updated_ts:p.source_ts,stage:{kind:'live_telemetry',title:p.resource_stop?'资源保护停止 · 未完成':p.user_stop?'用户主动停止 · 未完成':labels[phase],detail:FLASH_SCOPE+' · '+FLASH_NOTE+' · '+(p.resume_info?'独立续训段，从 '+p.resume_info.from_step+' 检查点恢复；原段最后日志 '+p.resume_info.previous_logged_step+'，未保存部分重新训练。':p.resource_stop?'物理内存保护触发，最后日志 '+p.step+'/'+p.max_steps+'；停止时已保存并CPU校验 '+p.resource_stop.checkpoint_step+' 步三份权重；后续 '+p.resource_stop.uncheckpointed_steps+' 步未保存，恢复待确认，评估未完成。':p.user_stop?'用户主动停止已确认；最终 '+p.step+'/'+p.max_steps+' 步。'+(p.user_stop.checkpoint_count===0?'无已保存检查点。':p.user_stop.checkpoint_count+' 个本地检查点。')+(p.user_stop.evaluation_complete?'已完成自动评估。':'未完成自动评估。'):'仅真实本地日志，未直接探测GPU连接。'),pct:p.step/p.max_steps*100}};
 }
 showHistoryAndLive=function(){
  if(!HISTORY_DATA)return;
@@ -3408,7 +3480,7 @@ const FLASH_CHART=renderChart;renderChart=function(...a){return withScopedCompar
 const FLASH_EVAL=renderEvalTable;renderEvalTable=function(...a){return withScopedComparisons(FLASH_EVAL,a);};
 const FLASH_TOGGLE=toggleCompare;toggleCompare=function(name){const r=DATA?.runs?.find(x=>x.name===name);if(r&&flashScopeMatches(r))return FLASH_TOGGLE(name);};
 const FLASH_PRESET=applyPreset;applyPreset=function(kind){const r=DATA?.runs?.find(x=>x.name===selectedRun);if(!isFlash(r))return FLASH_PRESET(kind);compareSet.clear();if(!['clear','onlyCurrent'].includes(kind))for(const x of DATA.runs.filter(isFlash)){if(x.name!==selectedRun&&x.loss_history.length>=2&&compareSet.size<2)compareSet.add(x.name);}localStorage.setItem('sp_compare_runs',JSON.stringify([...compareSet]));renderChart();renderSelector();renderEvalTable();};
-const FLASH_V4STATUS=v4StatusLabel;v4StatusLabel=function(r){return isFlash(r)?(r.flash_resource_stop?'资源保护停止':r.flash_user_stop?'用户主动停止':({'recent_training':'本地日志','stale':'日志暂未更新','stopped':'已停止','complete':'短预算完成'}[r.flash_phase]||'本地记录')):FLASH_V4STATUS(r);};
+const FLASH_V4STATUS=v4StatusLabel;v4StatusLabel=function(r){return isFlash(r)?(r.flash_resource_stop?'资源保护停止':r.flash_user_stop?'用户主动停止':({'recent_training':'本地日志','stale':'日志暂未更新','stopped':'已停止','complete':'训练与自动评测完成','evaluating':'自动评测中','restoring':'节点恢复中','waiting_archive':'节点归档待确认'}[r.flash_phase]||'本地记录')):FLASH_V4STATUS(r);};
 const FLASH_OVERVIEW=v4RenderOverview;
 v4RenderOverview=function(r){
  if(!isFlash(r))return FLASH_OVERVIEW(r);
@@ -3438,6 +3510,150 @@ renderPreview=function(){
  const note=document.createElement('div');note.className='sub';note.textContent=entry?'本地实际生成图 · SHA 核验 · 非 G 归档，不等于正式评分':'仅在真实生成并通过本地 SHA 校验后显示；不会使用其他模型样图或训练数据填充。';gallery.appendChild(note);
  if(entry)for(const [kind,path] of Object.entries(entry.assets)){const box=document.createElement('div');box.className='sheet-section';const title=document.createElement('div');title.className='sheet-label';title.textContent=kind==='preview'?'Flash 本地生成预览':LIVE_SAMPLE_LABELS[kind]||kind;box.appendChild(title);const img=document.createElement('img');img.className='preview-img';img.alt=title.textContent;img.loading='lazy';img.decoding='async';img.src=['localhost','127.0.0.1'].includes(location.hostname)?path:SAMPLE_RAW+path;img.onclick=()=>openZoom(img.src,title.textContent);img.onerror=()=>{if(!img.dataset.retry){img.dataset.retry='1';img.src=SAMPLE_GITHUB+path+'?t='+Date.now();}else img.alt='真实生成图暂时未加载';};box.appendChild(img);gallery.appendChild(box);}
 };
+
+/* Mobile workspace: responsive, independent of desktop sidebar, same live feed. */
+const MOBILE_QUERY=new URLSearchParams(location.search);
+const MOBILE_ENABLED=()=>MOBILE_QUERY.get('desktop')!=='1'&&(MOBILE_QUERY.get('mobile')==='1'||window.matchMedia('(max-width:700px)').matches);
+let MOBILE_TAB='home',MOBILE_NAME=localStorage.getItem('sp_mobile_run')||'',MOBILE_SUITE='p40',MOBILE_ITEM=1,MOBILE_CFG='p40_rescaled',MOBILE_FILTER='flash',MOBILE_NODE=null,MOBILE_IMAGE_CACHE=new Map(),MOBILE_LAST_KEY='';
+function mobEl(id){return document.getElementById(id);}
+function mobRoot(){
+ let el=mobEl('mobileDashboard');
+ if(!el){el=document.createElement('section');el.id='mobileDashboard';el.setAttribute('aria-label','手机训练看板');document.body.appendChild(el);}
+ return el;
+}
+function mobRuns(){return (DATA?.runs||[]).slice();}
+function mobSelect(){
+ const all=mobRuns(),chosen=all.find(x=>x.name===MOBILE_NAME);
+ if(chosen)return chosen;
+ const flash=all.filter(isFlash).sort((a,b)=>(b.status==='live')-(a.status==='live')||(b.updated_ts||0)-(a.updated_ts||0));
+ return flash[0]||all.find(x=>x.status==='live')||all[0]||null;
+}
+function mobLabel(r){return isFlash(r)?flashArchShort(r):v4RunLabel(r.name);}
+function mobStatus(r){return isFlash(r)?v4StatusLabel(r):r.status==='done'?'已完成':r.status==='live'?'近期日志更新':'历史记录';}
+function mobNum(v,d=3,unit=''){return v4Fmt(v,d,unit);}
+function mobPct(r){return r?.max_steps?Math.min(100,Math.max(0,r.step/r.max_steps*100)):0;}
+function mobUnstyledButton(label,fn,id='',cls=''){return '<button type="button" '+(id?'id="'+id+'" ':'')+'class="'+cls+'" onclick="'+fn+'">'+esc(label)+'</button>';}
+function mobPick(name){MOBILE_NAME=name;localStorage.setItem('sp_mobile_run',name);MOBILE_NODE=null;MOBILE_ITEM=1;MOBILE_LAST_KEY='';mobileRender(true);}
+function mobTab(name){MOBILE_TAB=name;MOBILE_LAST_KEY='';mobileRender(true);window.scrollTo({top:0,behavior:'instant'});}
+function mobSetSuite(s){MOBILE_SUITE=s;MOBILE_ITEM=1;MOBILE_LAST_KEY='';mobileRender(true);}
+function mobSetItem(i){MOBILE_ITEM=Number(i)||1;MOBILE_LAST_KEY='';mobileRender(true);}
+function mobSetCfg(c){MOBILE_CFG=c;MOBILE_LAST_KEY='';mobileRender(true);}
+function mobNode(step){MOBILE_NODE=Number(step)||null;MOBILE_ITEM=1;MOBILE_LAST_KEY='';mobileRender(true);}
+function mobFilter(f){MOBILE_FILTER=f;MOBILE_LAST_KEY='';mobileRender(true);}
+function mobScoreContext(r){
+ const candidates=isFlash(r)?mobRuns().filter(x=>isFlash(x)&&flashIdentity(x.name)?.config===flashIdentity(r.name)?.config):[r];
+ const latestFor=z=>{const a=z.eval_metrics||[];return a.length? a.slice().sort((x,y)=>y.step-x.step)[0]:null;};
+ let e=latestFor(r),source=r;if(!e){source=candidates.filter(x=>latestFor(x)).sort((a,b)=>latestFor(b).step-latestFor(a).step)[0];e=source?latestFor(source):null;}
+ const vis=source?.flash_visual_reviews?.find(v=>v.step===e?.step)||null;
+ const prior=candidates.flatMap(x=>(x.flash_visual_reviews||[]).map(v=>({r:x,v}))).sort((a,b)=>b.v.step-a.v.step)[0]||null;
+ return {r:source||r,e,vis,prior};
+}
+function mobMetric(label,value,sub,cls=''){
+ return '<article class="mob-metric '+cls+'"><span>'+esc(label)+'</span><b>'+esc(value)+'</b><small>'+esc(sub)+'</small></article>';
+}
+function mobScores(r){
+ const c=mobScoreContext(r),e=c.e,v=c.vis;if(!e)return '<section class="mob-card"><h2>真实评测</h2><p class="mob-empty">当前尚无实际评测节点。</p></section>';
+ const p105=v4Number(e.aesthetic_avg),mix=v4Number(e.mixed20_avg),hsv=v4Number(e.pa_hsv_pct),strict=v?.strict_pa_percent??(e.pa_method==='vlm_checklist'?e.pa_overall_pct:null);
+ const title=c.r.name===r.name?'当前运行 · '+e.step+'步':'最近已完成评测 · '+mobLabel(c.r)+' · '+e.step+'步（非当前段评分）';
+ const p40=v?.p40_visual_avg??null;
+ const priorNote=!v&&c.prior?'<p class="mob-note">最近严格实判另见 '+esc(mobLabel(c.prior.r))+' · '+c.prior.v.step+'步，当前节点不沿用旧分数。</p>':'';
+ return '<section class="mob-card"><div class="mob-title"><div><div class="mob-eyebrow">EVALUATION · ACTUAL</div><h2>主要得分</h2></div><button class="mob-pill" onclick="mobTab(\'samples\')">查看样图 ›</button></div><p class="mob-note">'+esc(title)+'</p><div class="mob-score-grid">'+mobMetric('P105 美学',mobNum(p105,3,'/10'),'自动 · 80张/40对')+mobMetric('Mixed-20',mobNum(mix,3,'/10'),'自动 · 20张')+mobMetric('PA-12 严格',strict===null?'待视觉实判':mobNum(strict,1,'%'),strict===null?'不以HSV代替':(v?v.strict_pa_passed:e.pa_passed)+'/36 · 逐项视觉','mob-strict')+mobMetric('P40 语义视觉',p40===null?'待视觉实判':mobNum(p40,3,'/10'),v?'Rescaled · 40题':'独立40题复核','mob-strict')+'</div>'+(hsv!==null?'<div class="mob-hsv"><span>HSV 自动初筛（非严格准确率）</span><b>'+mobNum(hsv,2,'%')+'</b></div>':'')+priorNote+'</section>';
+}
+function mobProgress(r){
+ const c=r.flash_completion,u=r.flash_user_stop,g=r.flash_resource_stop,res=r.flash_resume_info,phase=mobStatus(r);
+ let note='';
+ if(g)note='资源保护停止 · 最后日志 '+g.final_step+' · 已保存 '+g.checkpoint_step+' 检查点（3份权重），'+g.uncheckpointed_steps+'步未保存。';
+ else if(u)note='用户主动停止 · '+u.final_step+'步 · '+(u.checkpoint_count===0?'无检查点':'检查点 '+u.checkpoint_count+'份')+'，未完成评估。';
+ else if(c)note='训练完成 · '+c.checkpoint_files.length+'份权重 · '+(c.automated_eval_complete?'自动评测完成':'自动评测待完成')+(c.archive_verified_count?' · G盘'+c.archive_verified_count+'文件实核':'');
+ else if(res)note='独立续训段 · 从 '+res.from_step+' 恢复，原段最后日志 '+res.previous_logged_step+'，新段实际日志独立。';
+ const speed=c?.steady_median_it_s??r.sps;
+ return '<section class="mob-card mob-hero"><div class="mob-eyebrow">LUMENWEAVER / '+esc(isFlash(r)?'FLASH LOCAL':'TRAINING')+'</div><div class="mob-title"><h2>'+esc(mobLabel(r))+'</h2><span class="mob-state '+(r.status==='live'?'live':'')+'">'+esc(phase)+'</span></div><div class="mob-step"><b>'+r.step.toLocaleString('zh-CN')+'</b><span>/ '+(r.max_steps||0).toLocaleString('zh-CN')+' 步</span><strong>'+mobPct(r).toFixed(1)+'%</strong></div><div class="mob-progress"><i style="width:'+mobPct(r).toFixed(2)+'%"></i></div><div class="mob-smallrow"><span>'+esc(isFlash(r)?'RTX 4060 Laptop · 本地':'历史训练记录')+'</span><span>'+esc(r.updated_ts?liveTs(r.updated_ts):'暂无日志')+'</span></div><div class="mob-kpis">'+mobMetric('Loss',mobNum(r.loss,5),'实际日志')+mobMetric('速度',mobNum(speed,2,' it/s'),c?'稳态中位':'日志速度')+mobMetric('显存',mobNum(r.vram_gb,2,' GB'),'日志记录')+'</div>'+(note?'<div class="mob-info">'+esc(note)+'</div>':'')+'</section>';
+}
+function mobSampleContext(r){
+ const all=mobRuns(),scope=isFlash(r)?all.filter(x=>isFlash(x)&&flashIdentity(x.name)?.config===flashIdentity(r.name)?.config):[r];
+ let source=r,nodes=r.flash_samples||[];
+ if(!nodes.length){source=scope.filter(x=>x.flash_samples?.length).sort((a,b)=>b.flash_samples.at(-1).step-a.flash_samples.at(-1).step)[0]||r;nodes=source.flash_samples||[];}
+ if(!nodes.length)return null;
+ let node=nodes.find(x=>x.step===MOBILE_NODE)||nodes.at(-1);
+ const actual=source.flash_visual_reviews?.find(v=>v.step===node.step)||null;
+ const catalog=actual||scope.flatMap(z=>(z.flash_visual_reviews||[])).sort((a,b)=>b.step-a.step)[0]||null;
+ return {source,node,nodes,actual,catalog,other:source.name!==r.name};
+}
+function mobAssetFor(cx){
+ if(MOBILE_SUITE==='p40')return cx.node.assets[MOBILE_CFG]||cx.node.assets.p40_rescaled||cx.node.assets.p40_cfg1;
+ if(MOBILE_SUITE==='pa12')return cx.node.assets[MOBILE_ITEM<=6?'pa12_p1':'pa12_p2'];
+ return cx.node.assets.mixed20;
+}
+function mobAtlas(path){
+ if(!FLASH_IMAGE_RE.test(path))return Promise.reject(Error('unsafe asset'));
+ if(MOBILE_IMAGE_CACHE.has(path))return MOBILE_IMAGE_CACHE.get(path);
+ const promise=new Promise((resolve,reject)=>{
+  const img=new Image(),local=['localhost','127.0.0.1'].includes(location.hostname);let i=0;
+  img.onload=()=>resolve(img.src);
+  img.onerror=async()=>{if(local)return reject(Error('local sample unavailable'));if(i++===0){img.src=SAMPLE_GITHUB+path+'?v='+Date.now();return;}
+    if(i===2){try{const meta=await getLiveJson(SAMPLE_API+path+'?ref=dashboard-live&t='+Date.now());const b64=meta.content?.replace(/\s/g,'');if(meta.encoding!=='base64'||!b64||b64.length>3000000||!/^iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(b64))throw Error('bad PNG');if(crypto?.subtle){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h.slice(0,16)!==path.match(FLASH_IMAGE_RE)[4])throw Error('image hash');}img.src='data:image/png;base64,'+b64;return;}catch(e){}}
+    reject(Error('sample unavailable'));
+  };
+  img.src=local?path:SAMPLE_RAW+path;
+ });
+ MOBILE_IMAGE_CACHE.set(path,promise);promise.catch(()=>MOBILE_IMAGE_CACHE.delete(path));return promise;
+}
+function mobCropElement(path,face,id,suite,kind){
+ const g=v42Geometry(suite,id,kind,face),el=document.createElement('div');el.className='mob-skin';el.style.aspectRatio=g.w+'/'+g.h;el.textContent='加载实际生成图…';el.setAttribute('role','img');el.setAttribute('aria-label',face==='front'?'角色正面':'角色背面');
+ mobAtlas(path).then(url=>{if(!el.isConnected)return;el.style.backgroundImage='url("'+url+'")';el.style.backgroundSize=(g.W/g.w*100)+'% '+(g.H/g.h*100)+'%';el.style.backgroundPosition=(g.W===g.w?0:g.x/(g.W-g.w)*100)+'% '+(g.H===g.h?0:g.y/(g.H-g.h)*100)+'%';el.textContent='';el.classList.add('loaded');}).catch(()=>{if(el.isConnected)el.textContent='图片暂不可用 · 点击刷新';});
+ return el;
+}
+function mobMountCrops(cx,host){
+ if(!host)return;host.replaceChildren();const path=mobAssetFor(cx);if(!path){host.textContent='该节点尚无对应真实图像';return;}
+ for(const face of ['front','back']){const box=document.createElement('div');box.className='mob-skin-box';const label=document.createElement('span');label.textContent=face==='front'?'正面':'背面';box.append(label,mobCropElement(path,face,MOBILE_ITEM,MOBILE_SUITE,MOBILE_CFG));host.appendChild(box);}
+}
+function mobExpand(){
+ const r=mobSelect(),cx=r&&mobSampleContext(r);if(!cx)return;
+ let modal=mobEl('mobileSkinModal');if(!modal){modal=document.createElement('div');modal.id='mobileSkinModal';modal.className='mob-modal';document.body.appendChild(modal);}
+ const item=cx.catalog?.[MOBILE_SUITE]?.[MOBILE_ITEM-1];modal.innerHTML='<div class="mob-modal-inner"><button type="button" class="mob-pill" onclick="document.getElementById(\'mobileSkinModal\').remove()">关闭 ×</button><h2>#'+MOBILE_ITEM+' · '+esc(item?.prompt||'实际生成图')+'</h2><div class="mob-skin-row" id="mobileModalCrops"></div></div>';mobMountCrops(cx,mobEl('mobileModalCrops'));
+}
+function mobSamples(r){
+ const cx=mobSampleContext(r);if(!cx)return '<section class="mob-card"><h2>3D 样图</h2><p class="mob-empty">当前暂无真实生成图；不会使用其他模型或训练素材填充。</p><a class="mob-pill" href="?desktop=1">完整桌面看板</a></section>';
+ const options=[['p40','P40 · 40题'],['mixed20','Mixed · 20题'],['pa12','PA-12 · 12题']],counts={p40:40,mixed20:20,pa12:12};
+ MOBILE_ITEM=Math.min(counts[MOBILE_SUITE],Math.max(1,MOBILE_ITEM));
+ const item=cx.catalog?.[MOBILE_SUITE]?.[MOBILE_ITEM-1],actual=cx.actual?.[MOBILE_SUITE]?.[MOBILE_ITEM-1],title=mobLabel(cx.source)+' · '+cx.node.step+'步'+(cx.other?' · 最近已生成节点（非当前段）':'');
+ const suiteButtons=options.map(([v,l])=>mobUnstyledButton(l,"mobSetSuite('"+v+"')",'','mob-pill '+(MOBILE_SUITE===v?'on':''))).join('');
+ const nodeSelect=cx.nodes.length>1?'<select aria-label="生成节点" onchange="mobNode(this.value)">'+cx.nodes.map(n=>'<option '+(n.step===cx.node.step?'selected ':'')+'value="'+n.step+'">'+n.step+'步</option>').join('')+'</select>':'';
+ const select='<select aria-label="评测题目" onchange="mobSetItem(this.value)">'+Array.from({length:counts[MOBILE_SUITE]},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===MOBILE_ITEM?'selected':'')+'>#'+(i+1)+' '+esc(cx.catalog?.[MOBILE_SUITE]?.[i]?.prompt||'实际生成题')+'</option>').join('')+'</select>';
+ const cfg=MOBILE_SUITE==='p40'?'<div class="mob-segment">'+[['p40_rescaled','Rescaled CFG2.5'],['p40_cfg1','CFG1.0']].map(([v,l])=>mobUnstyledButton(l,"mobSetCfg('"+v+"')",'','mob-pill '+(MOBILE_CFG===v?'on':''))).join('')+'</div>':'';
+ const score=MOBILE_SUITE==='p40'?(actual&&MOBILE_CFG==='p40_rescaled'?'<div class="mob-observed"><b>严格视觉 '+actual.score+'/10</b><p>'+esc(actual.observed)+'</p></div>':'<p class="mob-note">'+(actual?'该分数针对 Rescaled，CFG1 不复用分数。':'当前节点暂无逐题严格视觉实判。')+'</p>'):MOBILE_SUITE==='pa12'&&actual?'<div class="mob-checks">'+actual.checks.map(c=>'<div class="mob-check '+(c.passed?'pass':'fail')+'"><strong>'+(c.passed?'✓':'×')+' '+esc(c.criterion)+'</strong><p>'+esc(c.observed)+'</p></div>').join('')+'</div>':'';
+ return '<section class="mob-card"><div class="mob-eyebrow">ACTUAL GENERATED · '+esc(title)+'</div><h2>逐题皮肤 · 正背对照</h2><div class="mob-segment">'+suiteButtons+'</div>'+nodeSelect+select+cfg+'<div class="mob-item-heading"><b>#'+MOBILE_ITEM+' / '+counts[MOBILE_SUITE]+'</b><button type="button" class="mob-pill" onclick="mobExpand()">点图放大 ↗</button></div><p class="mob-prompt">'+esc(item?.prompt||'固定评测题目（当前尚无提示词映射）')+'</p><div id="mobileCrops" class="mob-skin-row" onclick="mobExpand()" role="button" tabindex="0" aria-label="查看更大正面背面生成图"></div>'+score+'<div class="mob-arrows"><button type="button" '+(MOBILE_ITEM===1?'disabled':'')+' onclick="mobSetItem(MOBILE_ITEM-1)">‹ 上一题</button><button type="button" '+(MOBILE_ITEM===counts[MOBILE_SUITE]?'disabled':'')+' onclick="mobSetItem(MOBILE_ITEM+1)">下一题 ›</button></div><p class="mob-note">来源：实际节点原始生成网格 SHA 校验；Mixed-20 图内旧标题不改变此处真实来源。</p></section>';
+}
+function mobChart(points,label,color,digits){
+ const p=points.filter(x=>Number.isFinite(x.s)&&Number.isFinite(x.v));if(!p.length)return '<div class="mob-empty">暂无真实'+esc(label)+'节点</div>';
+ const lo=Math.min(...p.map(x=>x.v)),hi=Math.max(...p.map(x=>x.v)),min=p[0].s,max=p.at(-1).s,W=326,H=138,L=35,R=10,T=12,B=25,x=s=>L+(s-min)/Math.max(1,max-min)*(W-L-R),y=v=>T+(hi-v)/Math.max(1e-8,hi-lo)*(H-T-B);
+ const d=p.map((o,i)=>(i?'L':'M')+x(o.s).toFixed(1)+','+y(o.v).toFixed(1)).join(' '),dot=p.at(-1);
+ return '<svg class="mob-chart" viewBox="0 0 326 138" role="img" aria-label="'+esc(label)+' 真实节点"><line x1="35" x2="316" y1="113" y2="113" stroke="#526579"/><line x1="35" x2="316" y1="12" y2="12" stroke="#344457" stroke-dasharray="3 4"/><text x="31" y="15" text-anchor="end" font-size="10" fill="#93a9be">'+hi.toFixed(digits)+'</text><text x="31" y="113" text-anchor="end" font-size="10" fill="#93a9be">'+lo.toFixed(digits)+'</text><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+p.map(o=>'<circle cx="'+x(o.s).toFixed(1)+'" cy="'+y(o.v).toFixed(1)+'" r="'+(p.length>20?1.5:3)+'" fill="'+color+'"><title>'+o.s+'步 / '+o.v+'</title></circle>').join('')+'<text x="35" y="130" fill="#93a9be" font-size="10">'+min+'步</text><text x="316" y="130" text-anchor="end" fill="#93a9be" font-size="10">'+max+'步</text></svg>';
+}
+function mobTrends(r){
+ const points=(r.loss_history||[]).map(x=>({s:x.s,v:x.l})),evals=(r.eval_metrics||[]);
+ return '<section class="mob-card"><h2>Loss 趋势 · '+esc(mobLabel(r))+'</h2>'+mobChart(points,'Loss','#ffc069',3)+'<p class="mob-note">仅本段真实日志采样点，不拼接原段或补值。</p></section><section class="mob-card"><h2>评测趋势 · 实际节点</h2><h3>P105 美学</h3>'+mobChart(evals.map(x=>({s:x.step,v:x.aesthetic_avg})),'P105','#75d9cd',2)+'<h3>Mixed-20 美学</h3>'+mobChart(evals.map(x=>({s:x.step,v:x.mixed20_avg})),'Mixed20','#82aaff',2)+'<h3>PA-12 严格命中率 %</h3>'+mobChart((r.flash_visual_reviews||[]).map(x=>({s:x.step,v:x.strict_pa_percent})),'PA strict','#f4a8c7',1)+'<h3>P40 严格视觉</h3>'+mobChart((r.flash_visual_reviews||[]).map(x=>({s:x.step,v:x.p40_visual_avg})),'P40','#ffc069',2)+'</section>';
+}
+function mobHistory(){
+ const rows=mobRuns().filter(r=>MOBILE_FILTER==='all'||(MOBILE_FILTER==='flash'?isFlash(r):!isFlash(r)&&runArch(r)===MOBILE_FILTER)),filters=[['flash','Flash A-F'],['auto','自主 A'],['manual','V系列'],['all','全部']];
+ return '<section class="mob-card"><h2>运行历史</h2><div class="mob-segment">'+filters.map(([k,l])=>mobUnstyledButton(l,"mobFilter('"+k+"')",'','mob-pill '+(MOBILE_FILTER===k?'on':''))).join('')+'</div><div class="mob-runlist">'+rows.map(r=>'<button type="button" class="mob-runitem" data-run="'+esc(r.name)+'" onclick="mobPick(this.dataset.run);mobTab(\'home\')"><span><b>'+esc(mobLabel(r))+'</b><small>'+esc(mobStatus(r))+'</small></span><span><b>'+r.step+'/'+r.max_steps+'</b><small>'+mobNum(r.loss,4)+'</small></span></button>').join('')+'</div></section>';
+}
+function mobileRender(force){
+ const root=mobRoot();root.style.display='block';
+ const r=mobSelect(),key=JSON.stringify([MOBILE_TAB,MOBILE_NAME,MOBILE_NODE,MOBILE_SUITE,MOBILE_ITEM,MOBILE_CFG,MOBILE_FILTER,LIVE_DATA?.published_at,LIVE_DATA?.flash_runs?.map(x=>[x.name,x.step,x.phase,x.visual_reviews?.length,x.sample_manifest?.length]),r?.name,r?.step]);
+ if(!force&&key===MOBILE_LAST_KEY)return;MOBILE_LAST_KEY=key;
+ const tabs=[['home','总览'],['samples','皮肤'],['trends','趋势'],['history','历史']];
+ root.innerHTML='<header class="mob-header"><div><div class="mob-eyebrow">SKINPIXELDIT / LIVE</div><h1>手机训练看板</h1></div><div class="mob-head-actions"><span class="mob-sync">● 5s 查询</span><button type="button" aria-label="立即刷新" class="mob-pill" onclick="reloadData(true)">↻</button></div></header><nav class="mob-tabs" aria-label="手机看板导航">'+tabs.map(([v,l])=>mobUnstyledButton(l,"mobTab('"+v+"')",'','mob-tab '+(MOBILE_TAB===v?'on':''))).join('')+'</nav><main class="mob-content">'+(r?(MOBILE_TAB==='home'?mobProgress(r)+mobScores(r):MOBILE_TAB==='samples'?mobSamples(r):MOBILE_TAB==='trends'?mobTrends(r):mobHistory()):'<section class="mob-card"><p class="mob-empty">正在读取真实训练数据…</p></section>')+'<footer class="mob-footer">数据为实际日志 / 评测记录 · GitHub CDN 可能延迟 <a href="?desktop=1">完整桌面看板 ↗</a></footer></main>';
+ if(r&&MOBILE_TAB==='samples'){const cx=mobSampleContext(r);if(cx)mobMountCrops(cx,mobEl('mobileCrops'));}
+}
+const MOBILE_DESKTOP_RENDER=renderAll;
+renderAll=function(){
+ const enabled=MOBILE_ENABLED();document.body.classList.toggle('mobile-dashboard-mode',enabled);
+ if(enabled){mobileRender(false);return;}
+ const mobile=mobEl('mobileDashboard');if(mobile)mobile.style.display='none';MOBILE_DESKTOP_RENDER();
+};
+window.addEventListener('resize',()=>{if(document.body.classList.contains('mobile-dashboard-mode')!==MOBILE_ENABLED())renderAll();});
+if(MOBILE_ENABLED()){document.body.classList.add('mobile-dashboard-mode');mobileRender(true);}
 
 
 /* Init */
