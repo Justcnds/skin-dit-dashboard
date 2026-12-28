@@ -2825,7 +2825,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') stepSample(1);
 });
 
-/* DASHBOARD_LIVE_SYNC_V4_3 */
+/* DASHBOARD_LIVE_SYNC_V4_3_1 */
 const LIVE_NAME = 'a22_scratch_d448_backtext_200k_4090';
 const LIVE_RAW = 'https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/live-status.json';
 const LIVE_RAW_ALT='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/refs/heads/dashboard-live/live-status.json';
@@ -2837,6 +2837,7 @@ const LIVE_EVAL_FIELDS=['p2_mean_all','p2_median_all','p2_p90_all','warn_pct','s
 const LIVE_CONTROLLER_PHASES=new Set(['none','train_log','eval_log','node_ready','archive_pending','provider_boot','stopped']);
 const LIVE_PHASES = new Set(['waiting','recent_training','stopped','stale','complete']);
 let HISTORY_DATA = null, LIVE_DATA = null, LIVE_BUSY = false, LIVE_LAST_API = 0, LIVE_LAST_ALT=0;
+let LIVE_PREFERRED_RAW=LIVE_RAW;const LIVE_RAW_BACKOFF=new Map();
 let LIVE_SIGNATURE='', LIVE_LAST_RAW_CHANGE=0, LIVE_RAW_SIGNATURE='', LIVE_RENDER_PHASE='',LIVE_BEST_SIGNATURE='',LIVE_LAST_BEST_CHANGE=0;
 const LIVE_INITIAL_SELECTION=selectedRun;
 const numeric = (v, max=1e10) => typeof v==='number' && Number.isFinite(v) && v>=0 && v<=max ? v : null;
@@ -3080,25 +3081,43 @@ function preferLive(newer,older){
  if(newer.name!==older.name)return newer;
  return newer.step>=older.step&&newer.source_ts>=older.source_ts&&newer.controller_ts>=older.controller_ts?newer:older;
 }
+async function tryRawAlias(url,now=Date.now()){
+ const blocked=LIVE_RAW_BACKOFF.get(url);if(blocked&&now<blocked.until)return null;
+ try{const data=normalizeLive(await getLiveJson(url+'?t='+Date.now()));LIVE_RAW_BACKOFF.delete(url);return data;}
+ catch(e){const failures=(blocked?.failures||0)+1;LIVE_RAW_BACKOFF.set(url,{failures,until:Date.now()+Math.min(120000,15000*2**Math.min(3,failures-1))});return null;}
+}
 async function pollLive(){
  const local=['localhost','127.0.0.1'].includes(location.hostname);
  if(local)return normalizeLive(await getLiveJson('live-status.json?t='+Date.now()));
- let raw=null;let rawFailed=false;
- try{raw=normalizeLive(await getLiveJson(LIVE_RAW+'?t='+Date.now()));}catch(e){rawFailed=true;}
- const now=Date.now();const signature=raw?JSON.stringify(raw):'';
+ const now=Date.now();let raw=await tryRawAlias(LIVE_PREFERRED_RAW,now);const primary=LIVE_PREFERRED_RAW,other=primary===LIVE_RAW?LIVE_RAW_ALT:LIVE_RAW;
+ const signature=raw?JSON.stringify(raw):'';
  if(raw&&signature!==LIVE_RAW_SIGNATURE){LIVE_RAW_SIGNATURE=signature;LIVE_LAST_RAW_CHANGE=now;}
- // Alternate alias within the same authorized GitHub repo, on suspected cache
- // stagnation only. No new service, no user credentials in the browser.
- if((rawFailed||now-LIVE_LAST_RAW_CHANGE>=15000)&&now-LIVE_LAST_ALT>=15000){
-   LIVE_LAST_ALT=now;try{raw=preferLive(normalizeLive(await getLiveJson(LIVE_RAW_ALT+'?t='+Date.now())),raw);}catch(e){}
+ // A real 503/transport failure is different from a merely stale response:
+ // immediately use the other raw alias, then keep querying the successful
+ // alias every 5s. Exponential per-alias cooldown prevents repeated 503s.
+ if(!raw||now-LIVE_LAST_RAW_CHANGE>=12000&&now-LIVE_LAST_ALT>=12000){
+   LIVE_LAST_ALT=now;const fallback=await tryRawAlias(other,now);
+   if(fallback){const chosen=preferLive(fallback,raw);if(chosen===fallback){if(!raw||JSON.stringify(fallback)!==JSON.stringify(raw))LIVE_PREFERRED_RAW=other;raw=fallback;}else raw=chosen;}
  }
- // Public API has a much lower IP-based cap. Only use once/90s if raw is
- // inaccessible or a supposedly active feed stays unchanged for 30 seconds.
  if(raw){const best=LIVE_DATA?preferLive(raw,LIVE_DATA):raw;const bestKey=JSON.stringify(best);if(bestKey!==LIVE_BEST_SIGNATURE){LIVE_BEST_SIGNATURE=bestKey;LIVE_LAST_BEST_CHANGE=now;}}
+ // Only one unauthenticated Contents API fallback per 90 seconds per page;
+ // don't hammer the API or failed raw alias if both feeds briefly fail.
  if((!raw||((raw.phase==='recent_training'||raw.phase==='stale')&&now-LIVE_LAST_BEST_CHANGE>=30000))&&now-LIVE_LAST_API>=90000){
    try{raw=preferLive(await pollViaApi(),raw);}catch(e){}
  }
  if(!raw)throw new Error('Public telemetry unavailable');return raw;
+}
+function acceptsLivePublication(old,updated){
+ if(!old||updated.name!==old.name)return true;
+ if(updated.step<old.step)return false;
+ // Actual newer committed publication can include new E/G proof while a copy of
+ // source/status or controller timestamp moves backwards. Don't discard proof
+ // just because that timestamp is older. Reject older published payloads.
+ if(old.published_at&&updated.published_at){
+   if(updated.published_at<old.published_at)return false;
+   if(updated.published_at>old.published_at)return true;
+ }
+ return (!old.published_at||updated.published_at>=old.published_at)&&updated.source_ts>=old.source_ts&&updated.controller_ts>=old.controller_ts;
 }
 async function reloadData(manual){
   if(LIVE_BUSY) return;
@@ -3110,7 +3129,7 @@ async function reloadData(manual){
     if(!DATA) showHistoryAndLive();
     const updated=await pollLive();
     // Never regress when CDN briefly serves an older version.
-    if(!LIVE_DATA || updated.name!==LIVE_DATA.name || (updated.step>=LIVE_DATA.step && updated.source_ts>=LIVE_DATA.source_ts && updated.controller_ts>=LIVE_DATA.controller_ts && (!LIVE_DATA.published_at||updated.published_at>=LIVE_DATA.published_at))){
+    if(acceptsLivePublication(LIVE_DATA,updated)){
       // A CDN can return older evaluation content with an identical training log
       // timestamp. Keep previously verified rows until the newer proof arrives.
       if(LIVE_DATA && updated.name===LIVE_DATA.name){const finalized=new Map(LIVE_DATA.eval_metrics.map(e=>[e.step,e]));for(const e of updated.eval_metrics){const prior=finalized.get(e.step);if(!prior || e.verified_at>=prior.verified_at) finalized.set(e.step,e);}updated.eval_metrics=[...finalized.values()].sort((a,b)=>a.step-b.step);const samples=new Map(LIVE_DATA.sample_manifest.map(e=>[e.step,e]));for(const e of updated.sample_manifest)samples.set(e.step,e);updated.sample_manifest=[...samples.values()].sort((a,b)=>a.step-b.step);const p40=new Map(LIVE_DATA.p40_metrics.map(e=>[e.step,e]));for(const e of updated.p40_metrics){const before=p40.get(e.step);if(!before||e.verified_at>=before.verified_at)p40.set(e.step,e);}updated.p40_metrics=[...p40.values()].sort((a,b)=>a.step-b.step);const oldCards=LIVE_DATA.sample_cards||{catalogs:{},nodes:[]},newCards=updated.sample_cards||{catalogs:{},nodes:[]};const cards=new Map(oldCards.nodes.map(x=>[x.step,x]));for(const n of newCards.nodes){const prior=cards.get(n.step);cards.set(n.step,prior&&prior.catalog_id===n.catalog_id?Object.assign({},prior,n):n);}updated.sample_cards={catalogs:Object.assign({},oldCards.catalogs,newCards.catalogs),nodes:[...cards.values()].sort((a,b)=>a.step-b.step)};}
