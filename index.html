@@ -1098,6 +1098,9 @@ aside{width:286px;background:linear-gradient(180deg,#121d2b,#0d1623);border-colo
 
 .v4-p40-status{display:flex;flex-direction:column;gap:3px;font-size:10px;color:#9db3c9;line-height:1.5;border-top:1px solid #3b5066;margin-top:8px;padding-top:8px}.v4-p40-status b{font-size:11px;color:#cbdbed;font-weight:700}
 
+/* V4.1: P40 is an independent 40-prompt formal visual rubric. */
+.v41-p40-fact{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}.v41-p40-fact b{white-space:nowrap;font-size:21px;margin:0}.v41-p40-panel{border:1px solid #364c64;border-radius:15px;background:linear-gradient(130deg,#192b40,#132133);padding:16px;margin-top:13px}.v41-p40-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.v41-p40-title{font-size:14px;letter-spacing:-.01em;font-weight:750;color:#e4eefb}.v41-p40-rule{font-size:11px;line-height:1.5;color:#9eb4ce;margin-top:3px}.v41-p40-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.v41-p40-metric{background:#101c2c;border:1px solid #2a4056;border-radius:12px;padding:12px;min-width:0}.v41-p40-chart{max-width:570px}.v41-p40-chart svg{width:100%;height:auto;max-height:158px}.v41-p40-empty{border:1px dashed #435c73;border-radius:11px;background:rgba(14,25,41,.5);padding:15px;font-size:12px;line-height:1.6;color:#a9c0d5}.v41-p40-verified{font-size:10px;color:#9cebd6;margin-top:5px}.v41-p40-historical{font-size:10px;color:#c2b6f5;margin-top:5px}@media(max-width:680px){.v41-p40-panel{padding:12px}.v41-p40-panels{grid-template-columns:1fr}.v41-p40-fact b{font-size:19px}.v41-p40-head .v4-select{flex:0 0 auto;max-width:100%}}
+
 </style>
 </head>
 <body class="pixelated">
@@ -2820,7 +2823,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') stepSample(1);
 });
 
-/* DASHBOARD_LIVE_SYNC_V4 */
+/* DASHBOARD_LIVE_SYNC_V4_1 */
 const LIVE_NAME = 'a22_scratch_d448_backtext_200k_4090';
 const LIVE_RAW = 'https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/live-status.json';
 const LIVE_API = 'https://api.github.com/repos/Justcnds/skin-dit-dashboard/contents/live-status.json?ref=dashboard-live';
@@ -2837,6 +2840,16 @@ const numeric = (v, max=1e10) => typeof v==='number' && Number.isFinite(v) && v>
 const validStep = v => Number.isInteger(v) && v>=0 && v<=10000;
 function liveTs(v) {
   return numeric(v) && v > 0 ? new Date(v*1000).toLocaleString('zh-CN',{hour12:false}) : '暂无';
+}
+function normalizeP40(rows,upto){
+  const out=new Map();
+  for(const m of (Array.isArray(rows)?rows.slice(0,10):[])){
+    if(!m||!validStep(m.step)||m.step<1000||m.step%1000!==0||m.step>upto||m.variant!=='ema'||m.p40_visual_verified!==true||m.p40_items!==40)continue;
+    const avg=numeric(m.prompts40_fidelity_avg,10),issues=m.prompts40_plausibility_issues;
+    if(avg===null||!Number.isInteger(issues)||issues<0||issues>40||Math.abs(avg*40-Math.round(avg*40))>1e-7)continue;
+    out.set(m.step,{step:m.step,variant:'ema',p40_visual_verified:true,p40_items:40,prompts40_fidelity_avg:avg,prompts40_plausibility_issues:issues,verified_at:numeric(m.verified_at)||0});
+  }
+  return [...out.values()].sort((a,b)=>a.step-b.step);
 }
 function normalizeEval(rows,name,upto){
   const result=new Map();
@@ -2961,7 +2974,7 @@ function normalizeLive(p){
     recovery:{cpu_checkpoint_verified:r.cpu_checkpoint_verified===true,phase:LIVE_RECOVERY_PHASES.has(r.phase)?r.phase:'none',observed_ts:numeric(r.observed_ts)||0},
     loss_history:[...h].sort((a,b)=>a[0]-b[0]).map(([s,l])=>({s,l})), training_history:[...perf.values()].sort((a,b)=>a.s-b.s),
     eval_steps_observed:steps(p.eval_steps_observed), eval_recovery:LIVE_EVAL_RECOVERY.has(p.eval_recovery)?p.eval_recovery:'none',
-    eval_metrics:normalizeEval(p.eval_metrics,p.name,p.step), sample_manifest:normalizeSamples(p.sample_manifest,p.name,p.step),
+    eval_metrics:normalizeEval(p.eval_metrics,p.name,p.step), p40_metrics:normalizeP40(p.p40_metrics,p.step), sample_manifest:normalizeSamples(p.sample_manifest,p.name,p.step),
     archive:{log_visible:a.log_visible===true,status_visible:a.status_visible===true,step_dirs_visible:steps(a.step_dirs_visible)}};
 }
 function liveRun(p, previous){
@@ -2985,6 +2998,7 @@ function liveRun(p, previous){
   const observed=p.eval_steps_observed.filter(x=>!finalSteps.has(x));
   if(observed.length) pieces.push('已观察到评估运行：'+observed.map(x=>x+'步').join('、')+'（非验收完成）');
   if(p.eval_metrics.length){const e=p.eval_metrics[p.eval_metrics.length-1];pieces.push(e.step+'步正式评测：P105 '+e.aesthetic_avg.toFixed(3)+' · Mixed-20 '+e.mixed20_avg.toFixed(3)+' · PA-12视觉实判 '+e.pa_passed+'/'+e.pa_checks+'（G盘归档与视觉记录SHA已校验）');}
+  if(p.p40_metrics.length){const f=p.p40_metrics.at(-1);pieces.push(f.step+'步P40独立正式视觉：'+f.prompts40_fidelity_avg.toFixed(3)+'/10 · ≤4 '+f.prompts40_plausibility_issues+'/40（G盘SHA已核验）');}
   if(p.sample_manifest.length) pieces.push('已同步实际归档3D采样图：'+p.sample_manifest.map(x=>x.step+'步').join('、'));
   if(p.archive.log_visible && p.archive.status_visible) pieces.push('G盘训练日志及状态文件可见');
   else pieces.push('G盘日志/状态暂未同时可见');
@@ -2996,7 +3010,7 @@ function liveRun(p, previous){
     step:p.step,max_steps:10000,loss:p.loss,lr:p.lr,vram_gb:p.vram_mb===null?null:p.vram_mb/1024,
     sps:p.sps,params:p.params_m!==null?p.params_m+'M':'',badges:p.params_m!==null?[p.params_m+'M']:[],
     loss_history:p.loss_history,training_history:p.training_history,v4_phase:phase,v4_controller_phase:p.controller_phase,v4_controller_ts:p.controller_ts,samples:previous?.samples||[],ckpts:previous?.ckpts||[],ckpt_meta:previous?.ckpt_meta||[],
-    eval_metrics:p.eval_metrics,live_sample_manifest:p.sample_manifest,card_steps:previous?.card_steps||[],prompts40_steps:previous?.prompts40_steps||[],
+    eval_metrics:p.eval_metrics.map(e=>{const p40=p.p40_metrics.find(x=>x.step===e.step);return p40?Object.assign({},e,{p40_visual_verified:true,p40_items:40,prompts40_fidelity_avg:p40.prompts40_fidelity_avg,prompts40_plausibility_issues:p40.prompts40_plausibility_issues}):e;}),p40_metrics:p.p40_metrics,live_sample_manifest:p.sample_manifest,card_steps:previous?.card_steps||[],prompts40_steps:previous?.prompts40_steps||[],
     tail_lines:lines,extra_metrics:{elapsed_s:p.elapsed_s,grad_norm:p.grad_norm,peak_vram_mb:p.vram_mb},updated_ts:p.source_ts,
     stage:{kind:'live_telemetry',title:titles[phase],detail:pieces.join(' · '),pct:p.step/100}
   });
@@ -3086,7 +3100,7 @@ async function reloadData(manual){
     if(!LIVE_DATA || updated.name!==LIVE_DATA.name || (updated.step>=LIVE_DATA.step && updated.source_ts>=LIVE_DATA.source_ts && updated.controller_ts>=LIVE_DATA.controller_ts)){
       // A CDN can return older evaluation content with an identical training log
       // timestamp. Keep previously verified rows until the newer proof arrives.
-      if(LIVE_DATA && updated.name===LIVE_DATA.name){const finalized=new Map(LIVE_DATA.eval_metrics.map(e=>[e.step,e]));for(const e of updated.eval_metrics){const prior=finalized.get(e.step);if(!prior || e.verified_at>=prior.verified_at) finalized.set(e.step,e);}updated.eval_metrics=[...finalized.values()].sort((a,b)=>a.step-b.step);const samples=new Map(LIVE_DATA.sample_manifest.map(e=>[e.step,e]));for(const e of updated.sample_manifest)samples.set(e.step,e);updated.sample_manifest=[...samples.values()].sort((a,b)=>a.step-b.step);}
+      if(LIVE_DATA && updated.name===LIVE_DATA.name){const finalized=new Map(LIVE_DATA.eval_metrics.map(e=>[e.step,e]));for(const e of updated.eval_metrics){const prior=finalized.get(e.step);if(!prior || e.verified_at>=prior.verified_at) finalized.set(e.step,e);}updated.eval_metrics=[...finalized.values()].sort((a,b)=>a.step-b.step);const samples=new Map(LIVE_DATA.sample_manifest.map(e=>[e.step,e]));for(const e of updated.sample_manifest)samples.set(e.step,e);updated.sample_manifest=[...samples.values()].sort((a,b)=>a.step-b.step);const p40=new Map(LIVE_DATA.p40_metrics.map(e=>[e.step,e]));for(const e of updated.p40_metrics){const before=p40.get(e.step);if(!before||e.verified_at>=before.verified_at)p40.set(e.step,e);}updated.p40_metrics=[...p40.values()].sort((a,b)=>a.step-b.step);}
       LIVE_DATA=updated;
     }
     lastRefreshTs=Date.now();
@@ -3105,7 +3119,7 @@ async function reloadData(manual){
 }
 
 /* DASHBOARD_V4_VISUAL_ANALYTICS */
-let V4_REFERENCE_BY_RUN=new Map(),V4_NAV_READY=false;
+let V4_REFERENCE_BY_RUN=new Map(),V4_NAV_READY=false,V41_P40_FOCUS=new Map();
 const V4_CUR='#5fe1d4',V4_REF='#ada1fa';
 const V4_METRICS=[
  {id:'p2',key:'p2_mean_all',title:'对称性 · P2',direction:'lower',digits:4,unit:'',directionText:'↓ 越低越好',sub:e=>e?`警告 ${v4Fmt(e.warn_pct,1,'%')} · 严重 ${v4Fmt(e.severe_pct,1,'%')}`:'对称误差平均值'},
@@ -3143,7 +3157,9 @@ function v4RenderOverview(r){const host=document.getElementById('v4Overview');if
  const interval=max>0?Math.max(1000,Math.ceil(max/12000)*1000):1000;const slots=max?Array.from({length:Math.ceil(max/interval)},(_,i)=>Math.min(max,(i+1)*interval)):[];
  const milestones=slots.map(s=>{const k=reviewSteps.has(s)?'reviewed':sampleSteps.has(s)?'archived':s<=n?'logged':'';const label=k==='reviewed'?'正式视觉评测已验证':k==='archived'?'真实采样归档已验证':k==='logged'?'已记录训练步数':'尚无训练日志';return `<div class="v4-milestone ${k}" title="${v4StepLabel(s)} · ${label}"><b></b><span>${v4StepLabel(s)}</span></div>`;}).join('');
  const samples=live?sampleSteps.size:(r.samples||[]).length;const reviews=live?reviewSteps.size:v4MainRows(r).length;
- const archiveTitle=live?'采样归档':'历史采样记录';const reviewTitle=live?'正式视觉评测':'历史评测节点';
+ const archiveTitle=live?'采样归档':'历史采样记录';const reviewTitle=live?'PA-12 正式视觉':'历史评测节点';
+ const p40Rows=v41P40Rows(r),lastP40=p40Rows.at(-1)?.row;
+ const p40Fact=live?`<div class="v4-fact v41-p40-fact"><div><div class="v4-fact-label">P40 独立正式视觉 · 40题</div><div class="v4-fact-sub">${lastP40?`最新 ${v4StepLabel(lastP40.step)} · ${v4Fmt(lastP40.prompts40_fidelity_avg,3,'/10')} · ≤4 ${lastP40.prompts40_plausibility_issues}/40`:'等待40题独立审核'}</div></div><b>${p40Rows.length}<small>/ ${slots.length} 节点</small></b></div>`:'';
  const archiveNote=live?(lastSample?`最新 ${v4StepLabel(lastSample)} · E/G SHA 已校验`:'等待真实归档'):'静态历史记录';
  const reviewNote=live?(lastReview?`最新 ${v4StepLabel(lastReview)} · 视觉项已核验`:'等待逐项审核'):'历史评测，PA 初筛不算正式命中';
  const ts=r.updated_ts?liveTs(r.updated_ts):'暂无';const observed=r.v4_controller_phase||'';
@@ -3153,7 +3169,7 @@ function v4RenderOverview(r){const host=document.getElementById('v4Overview');if
  const perfCount=k=>perf.filter(x=>v4Number(x[k])!==null).length;const speedNote=perfCount('speed')>=2?`${Math.min(40,perfCount('speed'))} 个真实速度点`:'仅末次速度；未记录连续采样';
  const eta=live&&r.v4_phase==='recent_training'&&speed>0&&max>n?`按末次训练速度，剩余约 ${Math.ceil((max-n)/speed/60)} 分钟（不含评估 / 归档）`:'';
  const detail=r.stage?.detail||'';const wasOpen=host.querySelector('details')?.open===true;
- host.innerHTML=`<section class="v4-hero"><div><div class="v4-kicker">TRAINING OVERVIEW · ${esc(v4RunLabel(r.name))}</div><div class="v4-hero-title"><div class="v4-hero-step">${n.toLocaleString('zh-CN')}<em>/ ${max?max.toLocaleString('zh-CN'):'—'} 步</em></div><div class="v4-hero-pct">${pct.toFixed(1)}%</div></div><div class="v4-hero-progress" role="progressbar" aria-label="训练进度" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%"></span></div><div class="v4-milestones" style="--milestones:${Math.max(1,slots.length)}">${milestones}</div><div class="v4-legend"><span><i class="v4-dot" style="background:#376778"></i>训练有记录</span>${live?'<span><i class="v4-dot" style="background:#57c8b8"></i>3D 已归档</span><span><i class="v4-dot" style="background:#77eed0"></i>正式评测</span>':''}<span><i class="v4-dot" style="background:#1d2a3e;border:1px solid #3c4e67"></i>待完成</span></div></div><div class="v4-hero-right"><div><div class="v4-phase ${cls}"><span class="v4-phase-dot"></span>${status}</div><div class="v4-hero-note">${esc(phaseNotes[observed]||'状态来自日志 / 归档，非直接 GPU 连接探测')}<br>最后记录 ${esc(ts)}</div></div><div class="v4-facts"><div class="v4-fact"><div class="v4-fact-label">${archiveTitle}</div><b>${samples}${live?`<small>/ ${slots.length} 节点</small>`:''}</b><div class="v4-fact-sub">${archiveNote}</div></div><div class="v4-fact"><div class="v4-fact-label">${reviewTitle}</div><b>${reviews}${live?`<small>/ ${slots.length} 节点</small>`:''}</b><div class="v4-fact-sub">${reviewNote}</div></div></div>${eta?`<div class="v4-hero-foot">${eta}</div>`:'<div class="v4-hero-foot">训练步数、归档与视觉评测是独立进度。</div>'}${detail?`<details class="v4-details-mini"${wasOpen?' open':''}><summary>查看实际阶段证据与状态备注</summary><p>${esc(detail)}</p></details>`:''}</div></section><div class="v4-kpi-grid">${v4Kpi('训练 Loss','',lossLast,5,lossPoints,'l',V4_CUR,delta===null?'暂无可比较的 Loss 记录':`最近 ${lastLoss.length} 点 Δ ${delta>=0?'+':''}${delta.toFixed(4)} · 原始日志`)}${v4Kpi('训练速度','it/s',speed,2,perf,'speed','#a9a2ff',speedNote)}${v4Kpi('日志显存','GB',vram,2,perf,'vram','#79aef0',perfCount('vram')>=2?'日志显存记录 · 非当前 GPU 探测':'仅末次显存记录')}${v4Kpi('学习率','',lr,6,perf,'lr','#f0bd7e',perfCount('lr')>=2?'真实 LR 日志轨迹':'末次记录；无连续曲线')}</div>`;
+ host.innerHTML=`<section class="v4-hero"><div><div class="v4-kicker">TRAINING OVERVIEW · ${esc(v4RunLabel(r.name))}</div><div class="v4-hero-title"><div class="v4-hero-step">${n.toLocaleString('zh-CN')}<em>/ ${max?max.toLocaleString('zh-CN'):'—'} 步</em></div><div class="v4-hero-pct">${pct.toFixed(1)}%</div></div><div class="v4-hero-progress" role="progressbar" aria-label="训练进度" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%"></span></div><div class="v4-milestones" style="--milestones:${Math.max(1,slots.length)}">${milestones}</div><div class="v4-legend"><span><i class="v4-dot" style="background:#376778"></i>训练有记录</span>${live?'<span><i class="v4-dot" style="background:#57c8b8"></i>3D 已归档</span><span><i class="v4-dot" style="background:#77eed0"></i>PA-12已核验</span>':''}<span><i class="v4-dot" style="background:#1d2a3e;border:1px solid #3c4e67"></i>待完成</span></div></div><div class="v4-hero-right"><div><div class="v4-phase ${cls}"><span class="v4-phase-dot"></span>${status}</div><div class="v4-hero-note">${esc(phaseNotes[observed]||'状态来自日志 / 归档，非直接 GPU 连接探测')}<br>最后记录 ${esc(ts)}</div></div><div class="v4-facts"><div class="v4-fact"><div class="v4-fact-label">${archiveTitle}</div><b>${samples}${live?`<small>/ ${slots.length} 节点</small>`:''}</b><div class="v4-fact-sub">${archiveNote}</div></div><div class="v4-fact"><div class="v4-fact-label">${reviewTitle}</div><b>${reviews}${live?`<small>/ ${slots.length} 节点</small>`:''}</b><div class="v4-fact-sub">${reviewNote}</div></div>${p40Fact}</div>${eta?`<div class="v4-hero-foot">${eta}</div>`:'<div class="v4-hero-foot">训练步数、归档、PA-12 与 P40 是独立进度。</div>'}${detail?`<details class="v4-details-mini"${wasOpen?' open':''}><summary>查看实际阶段证据与状态备注</summary><p>${esc(detail)}</p></details>`:''}</div></section><div class="v4-kpi-grid">${v4Kpi('训练 Loss','',lossLast,5,lossPoints,'l',V4_CUR,delta===null?'暂无可比较的 Loss 记录':`最近 ${lastLoss.length} 点 Δ ${delta>=0?'+':''}${delta.toFixed(4)} · 原始日志`)}${v4Kpi('训练速度','it/s',speed,2,perf,'speed','#a9a2ff',speedNote)}${v4Kpi('日志显存','GB',vram,2,perf,'vram','#79aef0',perfCount('vram')>=2?'日志显存记录 · 非当前 GPU 探测':'仅末次显存记录')}${v4Kpi('学习率','',lr,6,perf,'lr','#f0bd7e',perfCount('lr')>=2?'真实 LR 日志轨迹':'末次记录；无连续曲线')}</div>`;
 }
 function v4MetricTrend(metric,cur,ref,selectedStep){
  const cv=cur.map(x=>({s:x.row.step,v:v4MetricValue(x.row,metric)})),rv=ref.map(x=>({s:x.row.step,v:v4MetricValue(x.row,metric)}));
@@ -3172,14 +3188,37 @@ function v4MetricTrend(metric,cur,ref,selectedStep){
 function v4Delta(metric,current,previous){if(current===null||previous===null)return '<span class="v4-delta">暂无前点</span>';const val=current-previous;if(Math.abs(val)<1e-10)return '<span class="v4-delta">持平</span>';let cls='',word='';if(metric.direction!=='neutral'){const good=metric.direction==='lower'?val<0:val>0;cls=good?'good':'bad';word=good?'改善 ':'回退 ';}return `<span class="v4-delta ${cls}">${word}${val>0?'+':''}${val.toFixed(metric.digits)}${metric.unit==='%'?' pp':''}</span>`;}
 function v4CompareRow(label,value,metric,scale,color){const text=value===null?'—':v4Fmt(value,metric.digits,metric.unit);return `<div class="v4-bar-row"><div class="v4-bar-title" title="${escAttr(label)}">${esc(label)}</div><div class="v4-bar-track">${value===null?'':`<span style="width:${Math.max(0,Math.min(100,value/scale*100)).toFixed(2)}%;background:${color}"></span>`}</div><div class="${value===null?'v4-bar-null':'v4-bar-value'}">${text}</div></div>`;}
 function v4Reference(cur,candidates){const remembered=V4_REFERENCE_BY_RUN.get(cur.name);if(remembered&&candidates.some(x=>x.name===remembered))return candidates.find(x=>x.name===remembered);const selected=candidates.find(x=>compareSet.has(x.name));if(selected)return selected;const v=Number(String(cur.name).match(/^a(\d+)_/)?.[1]);const nearest=candidates.filter(x=>Number(String(x.name).match(/^a(\d+)_/)?.[1])<v).sort((a,b)=>Number(String(b.name).match(/^a(\d+)_/)?.[1])-Number(String(a.name).match(/^a(\d+)_/)?.[1]))[0];return nearest||candidates[0]||null;}
+function v41P40Rows(run){
+ const out=new Map();if(!run)return [];
+ if(Array.isArray(run.p40_metrics)){
+   for(const row of run.p40_metrics)if(row.p40_visual_verified===true&&row.p40_items===40&&v4Number(row.prompts40_fidelity_avg)!==null&&Number.isInteger(row.prompts40_plausibility_issues))out.set(row.step,{row,verified:true});
+ }else{
+   // Older public snapshots already carry historical P40 numerical records.
+   // Keep their values, explicitly label historical, never create an archive-proof claim.
+   for(const row of run.eval_metrics||[]){const score=v4Number(row?.prompts40_fidelity_avg),issues=row?.prompts40_plausibility_issues;if(row&&Number.isInteger(row.step)&&row.step>0&&row.is_swa!==true&&score!==null&&score>=0&&score<=10&&Number.isInteger(issues)&&issues>=0&&issues<=40)out.set(row.step,{row,verified:false});}
+ }
+ return [...out.values()].sort((a,b)=>a.row.step-b.row.step);
+}
+function v41P40Panel(run,reference){
+ const rows=v41P40Rows(run),ref=v41P40Rows(reference),focus=V41_P40_FOCUS.get(run.name),picked=rows.find(x=>x.row.step===focus)||rows.at(-1),current=picked?.row,step=current?.step||0;
+ const previous=rows.filter(x=>x.row.step<step).at(-1)?.row||null;
+ const options=rows.map(x=>`<option value="${x.row.step}"${x===picked?' selected':''}>${v4StepLabel(x.row.step)} · ${x.verified?'正式已核验':'历史记录'}</option>`).join('');
+ const head=`<div class="v41-p40-head"><div><div class="v41-p40-title">P40 独立正式视觉评分 · 40 题</div><div class="v41-p40-rule">每题整数 0–10 分，计算 40 题均值；≤4 分计入异常。与 PA-12 的 36 项命中率独立，不混算。</div></div><select id="v41P40Focus" class="v4-select" aria-label="独立P40评测节点" ${rows.length?'':'disabled'}>${options||'<option>等待 P40 正式审核</option>'}</select></div>`;
+ if(!current)return `<section class="v41-p40-panel">${head}<div class="v41-p40-empty">暂无该模型的正式 P40 逐题分数记录。实际 40 题审核与归档 SHA 验证后自动展示，不使用 HSV 或 PA-12 值代替。</div></section>`;
+ const baseline=ref.find(x=>x.row.step===step)?.row||null;
+ const defs=[{id:'p40_score',key:'prompts40_fidelity_avg',title:'40题语义平均分',direction:'higher',digits:3,unit:'/10',max:10,directionText:'↑ 越高越好'}, {id:'p40_issues',key:'prompts40_plausibility_issues',title:'低分异常题数',direction:'lower',digits:0,unit:'/40',max:40,directionText:'↓ 越少越好 · ≤4 分'}];
+ const charts=defs.map(metric=>{const v=v4MetricValue(current,metric),prev=v4MetricValue(previous,metric),rv=v4MetricValue(baseline,metric);return `<div class="v41-p40-metric"><div class="v4-metric-title"><span>${metric.title}</span><span class="v4-metric-direction">${metric.directionText}</span></div><div class="v4-metric-value">${v4Fmt(v,metric.digits)}<small>${metric.unit}</small>${v4Delta(metric,v,prev)}</div><div class="v41-p40-chart">${v4MetricTrend(metric,rows,ref,step)}</div><div class="v4-compare-bars">${v4CompareRow(v4RunLabel(run.name)+' '+v4StepLabel(step),v,metric,metric.max,V4_CUR)}${baseline&&reference?v4CompareRow(v4RunLabel(reference.name)+' '+v4StepLabel(step),rv,metric,metric.max,V4_REF):''}</div></div>`;}).join('');
+ return `<section class="v41-p40-panel">${head}<div class="v41-p40-panels">${charts}</div><div class="${picked.verified?'v41-p40-verified':'v41-p40-historical'}">${picked.verified?'40题完整实际视觉审核 · E/G正式记录 SHA、源图与EMA权重绑定已核验 · 原逐题评分完整保存在归档中':'静态历史评分记录 · 未额外声明新归档证明'}${baseline?' · 参考为相同步数':' · 无相同步数 P40 参考'}</div></section>`;
+}
+function v41BindP40(run){const sel=document.getElementById('v41P40Focus');if(sel)sel.onchange=e=>{V41_P40_FOCUS.set(run.name,Number(e.target.value));v4RenderEval();};}
 function v4RenderEval(){const host=document.getElementById('v4EvalViz');if(!host||!DATA)return;const run=DATA.runs.find(r=>r.name===selectedRun);if(!run)return;const cur=v4MainRows(run);const candidates=DATA.runs.filter(r=>r.name!==run.name&&v4MainRows(r).length>0);const reference=v4Reference(run,candidates),ref=v4MainRows(reference);const selected=cur.find(x=>x.idx===selEvalIdx[run.name])||cur.at(-1);const e=selected?.row||null,step=e?.step||0;const prior=cur.filter(x=>x.row.step<step).at(-1)?.row||null;
  const baseline=ref.find(x=>x.row.step===step)?.row||(ref.length&&step?ref.reduce((best,x)=>Math.abs(x.row.step-step)<Math.abs(best.row.step-step)?x:best,ref[0]).row:null);
  const options=cur.map(x=>`<option value="${x.idx}" ${x===selected?'selected':''}>${v4StepLabel(x.row.step)} · EMA 主线</option>`).join('');
  const refs=candidates.map(x=>`<option value="${escAttr(x.name)}" ${reference?.name===x.name?'selected':''}>${esc(v4RunLabel(x.name)+' · '+shortRunName(x.name))}</option>`).join('');
  const controls=`<div class="v4-eval-head"><div><div class="v4-eval-heading">评测趋势与版本对比</div><div class="v4-eval-sub">每项指标独立量纲；绿色实线为当前主 EMA，紫色虚线为参考版本。参考优先取相同步数，缺失不补零。</div></div><div class="v4-eval-control"><label for="v4NodeFocus">评测节点</label><select id="v4NodeFocus" class="v4-select" ${cur.length?'':'disabled'}>${options||'<option>等待真实评测</option>'}</select><label for="v4RefFocus">参考模型</label><select id="v4RefFocus" class="v4-select" ${candidates.length?'':'disabled'}>${refs||'<option>暂无参考模型</option>'}</select></div></div>`;
- if(!cur.length){host.innerHTML=controls+'<div class="v4-eval-empty">当前训练节点尚无通过归档与视觉审核的正式评测记录。<br>真实指标就绪后会自动显示，不用初筛分数填充。</div>';return;}
- const cards=V4_METRICS.map((metric,i)=>{const v=v4MetricValue(e,metric),prev=v4MetricValue(prior,metric),rv=v4MetricValue(baseline,metric);const max=metric.id==='clean'?Math.min(100,Math.max(.1,v||0,rv||0)*1.2):metric.max||Math.max(1e-8,v||0,rv||0)*1.08;const baseLabel=reference&&baseline?v4RunLabel(reference.name)+' '+v4StepLabel(baseline.step):'暂无参考';const currentLabel=v4RunLabel(run.name)+' '+v4StepLabel(step);const same=baseline&&baseline.step===step;const note=rv!==null&&v!==null?`${same?'同一步数':'不同步数，仅供参考'} · 横条 0–${v4Fmt(max,metric.id==='clean'?2:metric.max?0:metric.digits,metric.unit)}`:rv===null?'参考缺少同项有效记录；不作优劣判断':'当前尚无正式值';return `<article class="v4-metric-card"><div><div class="v4-metric-title"><span><span class="v4-metric-num">0${i+1}</span>${metric.title}</span><span class="v4-metric-direction">${metric.directionText}</span></div><div class="v4-metric-value">${v4Fmt(v,metric.digits)}${metric.unit?`<small>${metric.unit}</small>`:''}${v4Delta(metric,v,prev)}</div><div class="v4-metric-sub">${esc(metric.sub(e))}</div>${metric.id==='pa'?`<div class="v4-p40-status"><b>P40 · 40 题</b>${v4Number(e?.prompts40_fidelity_avg)!==null?`历史独立语义 ${v4Fmt(e.prompts40_fidelity_avg,2,'/10')}${v4Number(e?.prompts40_plausibility_issues)!==null?' · 异常 '+v4Fmt(e.prompts40_plausibility_issues,0):''}`:'待正式逐题视觉评分；不计入 PA-12'}</div>`:''}</div><div class="v4-metric-chart">${v4MetricTrend(metric,cur,ref,step)}</div><div><div class="v4-compare-bars">${v4CompareRow(currentLabel,v,metric,max,V4_CUR)}${v4CompareRow(baseLabel,rv,metric,max,V4_REF)}</div><div class="v4-metric-foot" style="margin-top:7px">${esc(note)}</div></div></article>`;}).join('');
- host.innerHTML=controls+`<div class="v4-eval-legend"><span><i class="v4-legend-line" style="background:${V4_CUR}"></i>${esc(v4RunLabel(run.name))} · ${cur.length} 个节点</span>${reference?`<span><i class="v4-legend-line" style="background:${V4_REF}"></i>${esc(v4RunLabel(reference.name))} · ${ref.length} 个参考节点</span>`:''}<span>Δ 对比本模型前一实际节点；局部切换不设单调方向。</span></div><div class="v4-eval-grid">${cards}</div>`;
+ if(!cur.length){host.innerHTML=controls+'<div class="v4-eval-empty">当前训练节点尚无通过归档与视觉审核的正式评测记录。<br>真实指标就绪后会自动显示，不用初筛分数填充。</div>'+v41P40Panel(run,reference);v41BindP40(run);return;}
+ const cards=V4_METRICS.map((metric,i)=>{const v=v4MetricValue(e,metric),prev=v4MetricValue(prior,metric),rv=v4MetricValue(baseline,metric);const max=metric.id==='clean'?Math.min(100,Math.max(.1,v||0,rv||0)*1.2):metric.max||Math.max(1e-8,v||0,rv||0)*1.08;const baseLabel=reference&&baseline?v4RunLabel(reference.name)+' '+v4StepLabel(baseline.step):'暂无参考';const currentLabel=v4RunLabel(run.name)+' '+v4StepLabel(step);const same=baseline&&baseline.step===step;const note=rv!==null&&v!==null?`${same?'同一步数':'不同步数，仅供参考'} · 横条 0–${v4Fmt(max,metric.id==='clean'?2:metric.max?0:metric.digits,metric.unit)}`:rv===null?'参考缺少同项有效记录；不作优劣判断':'当前尚无正式值';return `<article class="v4-metric-card"><div><div class="v4-metric-title"><span><span class="v4-metric-num">0${i+1}</span>${metric.title}</span><span class="v4-metric-direction">${metric.directionText}</span></div><div class="v4-metric-value">${v4Fmt(v,metric.digits)}${metric.unit?`<small>${metric.unit}</small>`:''}${v4Delta(metric,v,prev)}</div><div class="v4-metric-sub">${esc(metric.sub(e))}</div></div><div class="v4-metric-chart">${v4MetricTrend(metric,cur,ref,step)}</div><div><div class="v4-compare-bars">${v4CompareRow(currentLabel,v,metric,max,V4_CUR)}${v4CompareRow(baseLabel,rv,metric,max,V4_REF)}</div><div class="v4-metric-foot" style="margin-top:7px">${esc(note)}</div></div></article>`;}).join('');
+ host.innerHTML=controls+`<div class="v4-eval-legend"><span><i class="v4-legend-line" style="background:${V4_CUR}"></i>${esc(v4RunLabel(run.name))} · ${cur.length} 个节点</span>${reference?`<span><i class="v4-legend-line" style="background:${V4_REF}"></i>${esc(v4RunLabel(reference.name))} · ${ref.length} 个参考节点</span>`:''}<span>Δ 对比本模型前一实际节点；局部切换不设单调方向。</span></div><div class="v4-eval-grid">${cards}</div>`+v41P40Panel(run,reference);v41BindP40(run);
  document.getElementById('v4NodeFocus').onchange=ev=>setEvalStepIdx(run.name,ev.target.value);
  document.getElementById('v4RefFocus').onchange=ev=>{V4_REFERENCE_BY_RUN.set(run.name,ev.target.value);v4RenderEval();};
 }
