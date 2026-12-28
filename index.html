@@ -1105,6 +1105,15 @@ aside{width:286px;background:linear-gradient(180deg,#121d2b,#0d1623);border-colo
 
 /* V4.3.2 terminal checkpoint state */
 .v4-milestone.attempted b{background:#d3a36b}.v4-milestone.cancelled b{background:#667788}.v4-milestone.attempted span{color:#ffd49c}.v4-milestone.cancelled span{color:#a6b5c2}.v4-closure-note{margin-top:14px;padding:10px 12px;border-left:3px solid #d3a36b;background:rgba(211,163,107,.08);font-size:12px;line-height:1.6;color:#dfebf3;border-radius:5px}.v4-closure-note strong{color:#b4f0dd}
+/* V4.4 Flash family: independent warm accent, evidence-only plan */
+.arch-tag.arch-flash{background:rgba(255,192,105,.12);color:#ffd4a0;border-color:rgba(255,192,105,.42)}
+.flash-plan-card{display:flex;flex-direction:column;gap:7px;margin:8px 4px;padding:13px;background:rgba(255,192,105,.065);border:1px dashed #88683f;border-radius:10px;color:#dfc6aa;font-size:11px;line-height:1.55}
+.flash-plan-card strong{color:#ffdfb4;font-size:13px}.flash-plan-card .arch-tag{align-self:flex-start}
+.flash-hero{border-color:rgba(255,192,105,.38)}.flash-hero .v4-kicker,.flash-hero .v4-hero-pct{color:#ffc069}.flash-hero .v4-hero-progress>span{background:linear-gradient(90deg,#ed9b57,#ffc069)}
+.flash-comparison-note{font-size:11px;line-height:1.5;padding:8px 10px;border-radius:7px;background:rgba(255,192,105,.06);color:#c9b79d;margin:8px 0;grid-column:1/-1}
+.flash-nodes{display:flex;flex-wrap:wrap;gap:7px;color:#b1bdcc;font-size:11px;margin-top:12px}.flash-nodes span{padding:5px 8px;border:1px solid #6c573b;border-radius:6px;color:#ffd4a0}
+#flashSampleGallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#flashSampleGallery>.sub{grid-column:1/-1}#flashSampleGallery .preview-img{width:100%;cursor:zoom-in;object-fit:contain}
+@media(max-width:680px){#flashSampleGallery{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -1569,7 +1578,7 @@ function toggleSelectorDrawer(){
 function syncDrawerBtn(){
   const dr = document.getElementById('selectorDrawer');
   const btn = document.getElementById('btnToggleDrawer');
-  const total = DATA ? DATA.runs.filter(r => r.loss_history && r.loss_history.length >= 2).length : 0;
+  const total = DATA ? DATA.runs.filter(r => r.loss_history && r.loss_history.length >= 2 && flashScopeMatches(r)).length : 0;
   dr.classList.toggle('collapsed', !selectorExpanded);
   btn.className = selectorExpanded ? 'sm on' : 'sm';
   btn.textContent = selectorExpanded ? `收起列表 (${total})` : `展开全部 (${total})`;
@@ -1598,7 +1607,7 @@ function removeCompare(name, e){
 }
 function applyPreset(kind){
   if (!DATA) return;
-  const eligible = DATA.runs.filter(r => r.loss_history && r.loss_history.length >= 2);
+  const eligible = DATA.runs.filter(r => r.loss_history && r.loss_history.length >= 2 && flashScopeMatches(r));
   if (kind === 'onlyCurrent' || kind === 'clear'){
     compareSet.clear();
   } else if (kind === 'vVsAuto'){
@@ -2040,7 +2049,7 @@ function initChartEvents(){
 /* Redesigned Selector Panel */
 function renderSelector(){
   if (!DATA) return;
-  const eligible = DATA.runs.filter(r => r.loss_history && r.loss_history.length >= 2);
+  const eligible = DATA.runs.filter(r => r.loss_history && r.loss_history.length >= 2 && flashScopeMatches(r));
   const strip = document.getElementById('selectedRunsStrip');
   const activeRuns = eligible.filter(r => r.name === selectedRun || compareSet.has(r.name));
   // Ensure main run is first
@@ -2060,10 +2069,10 @@ function renderSelector(){
     }).join('');
 
   // Arch filter tabs
-  const archCounts = { all: eligible.length, manual: 0, auto: 0 };
+  const archCounts = { all: eligible.length, manual: 0, auto: 0, flash: 0 };
   eligible.forEach(r => { archCounts[runArch(r)]++; });
   document.getElementById('selectorArchTabs').innerHTML = [
-    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x']
+    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F']
   ].map(([k, lbl]) => `<span class="pill-tab ${selectorArch===k?'on':''}" onclick="setSelectorArch('${k}')">${lbl}<span class="cnt">${archCounts[k]}</span></span>`).join('');
 
   // Status filter tabs
@@ -2114,10 +2123,10 @@ function renderSidebar(){
     : `<div class="gpu-head"><span style="color:var(--muted)">○ 4090 未连接</span></div>
        <div class="sub">${esc(g.error || '离线查看本地与云盘归档运行')}</div>`;
 
-  const archCounts = { all: DATA.runs.length, manual: 0, auto: 0 };
+  const archCounts = { all: DATA.runs.length, manual: 0, auto: 0, flash: 0 };
   DATA.runs.forEach(r => { archCounts[runArch(r)]++; });
   document.getElementById('sidebarArchTabs').innerHTML = [
-    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x']
+    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F']
   ].map(([k, lbl]) => `<span class="pill-tab ${sidebarArch===k?'on':''}" onclick="setSidebarArch('${k}')">${lbl}<span class="cnt">${archCounts[k]}</span></span>`).join('');
 
   const counts = { all: DATA.runs.length, live: 0, done: 0, archived: 0 };
@@ -2144,7 +2153,7 @@ function renderSidebar(){
         <div class="run-name-wrap">
           <span class="status-dot ${r.status}"></span>
           <span class="run-title">${esc(shortRunName(r.name))}</span>
-          <span class="arch-tag ${runArch(r)==='auto'?'arch-auto':'arch-manual'}">${runArch(r)==='auto'?'A0.x':'V1.x'}</span>
+          <span class="arch-tag ${flashArchClass(r)}">${flashArchShort(r)}</span>
         </div>
         ${isLive ? '<span class="pin-tag">LIVE</span>' : `<span class="badge ${r.status==='done'?'b-done':'b-arch'}">${v4StatusLabel(r)}</span>`}
       </div>
@@ -2795,8 +2804,8 @@ function renderAll(){
 
   const r = DATA.runs.find(x => x.name === selectedRun);
   document.getElementById('runTitle').textContent = r.name;
-  const archCls = runArch(r) === 'auto' ? 'arch-auto' : 'arch-manual';
-  const archTxt = runArch(r) === 'auto' ? '自主 A0.x' : '手动 V 系列';
+  const archCls = flashArchClass(r);
+  const archTxt = flashArchText(r);
   document.getElementById('runStatusBadge').innerHTML =
     `<span class="arch-tag ${archCls}" style="font-size:11px;padding:2px 8px;margin-right:4px">${archTxt}</span>` +
     `<span class="badge ${r.status==='live'?'b-live':(r.status==='done'?'b-done':'b-arch')}">${r.status==='live'?'● ':''}${v4StatusLabel(r)}</span>`;
@@ -2828,7 +2837,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') stepSample(1);
 });
 
-/* DASHBOARD_LIVE_SYNC_V4_3_2 */
+/* DASHBOARD_LIVE_SYNC_V4_4_FLASH */
 const LIVE_NAME = 'a22_scratch_d448_backtext_200k_4090';
 const LIVE_RAW = 'https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/live-status.json';
 const LIVE_RAW_ALT='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/refs/heads/dashboard-live/live-status.json';
@@ -3311,6 +3320,110 @@ v4RenderEval=function(){const host=document.getElementById('v4EvalViz');if(!host
 // Compare-selection actions previously only refreshed Loss. Refresh every eval panel too.
 const V42_TOGGLE_COMPARE=toggleCompare,V42_REMOVE_COMPARE=removeCompare,V42_APPLY_PRESET=applyPreset;
 toggleCompare=function(...args){V42_TOGGLE_COMPARE(...args);renderEvalTable();};removeCompare=function(...args){V42_REMOVE_COMPARE(...args);renderEvalTable();};applyPreset=function(...args){V42_APPLY_PRESET(...args);renderEvalTable();};
+
+/* DASHBOARD_FLASH_FAMILY — local RTX 4060 experiments, no synthetic records. */
+const FLASH_RE=/^(?:af|a-f)([0-9]{2,3})(?:[_-]seed([0-9]{1,4}))?_[a-z0-9_]{1,80}_4060$/i;
+const FLASH_IMAGE_RE=/^flash_samples\/((?:af|a-f)[0-9]{2,3}(?:[_-]seed[0-9]{1,4})?_[a-z0-9_]{1,80}_4060)\/step_([0-9]{6})\/(preview|p40_cfg1|p40_rescaled|mixed20|pa12_p1|pa12_p2)_([a-f0-9]{16})\.png$/i;
+const FLASH_SCOPE='A-F 小模型 · 本地 RTX 4060 Laptop · 固定短预算（4,096 训练 / 512 验证样本）';
+const FLASH_NOTE='仅在同族、同样本、同训练预算和同评测口径下比较。A0.x/V 全尺寸长训练不属于同一排行榜。';
+const FLASH_PLAN_TEXT='A-F01 · A0.22 忠实缩小基线（规划）';
+function isFlash(r){return !!r && r.arch_group==='flash' && FLASH_RE.test(r.name);}
+function flashArchClass(r){return isFlash(r)?'arch-flash':runArch(r)==='auto'?'arch-auto':'arch-manual';}
+function flashArchShort(r){return isFlash(r)?'A-F':runArch(r)==='auto'?'A0.x':'V1.x';}
+function flashArchText(r){return isFlash(r)?'Flash A-F · 小模型':runArch(r)==='auto'?'自主 A0.x':'手动 V 系列';}
+function flashScopeMatches(r){const selected=DATA?.runs?.find(x=>x.name===selectedRun);return isFlash(r)===isFlash(selected);}
+const FLASH_COLOR_ORIGINAL=runColor;runColor=function(name){const m=String(name).match(FLASH_RE);return m?['#ffc069','#ff91ba','#f3d275','#df9cfc','#f7a48a','#f0b341'][((Number(m[1])-1)%6+6)%6]:FLASH_COLOR_ORIGINAL(name);};
+const FLASH_V4LABEL=v4RunLabel;v4RunLabel=function(name){const m=String(name).match(FLASH_RE);return m?'A-F'+m[1]+(m[2]?'-seed'+m[2]:''):FLASH_V4LABEL(name);};
+function normalizeFlashRuns(rows){
+ const out=new Map();
+ for(const p of (Array.isArray(rows)?rows.slice(0,99):[])){
+  if(!p||p.family!=='flash'||p.gpu!=='RTX 4060 Laptop'||!FLASH_RE.test(p.name)||!validStep(p.max_steps)||p.max_steps<=0||!validStep(p.step)||p.step<=0||p.step>p.max_steps||!['recent_training','stale','stopped','complete'].includes(p.phase))continue;
+  const history=new Map();for(const x of (Array.isArray(p.loss_history)?p.loss_history.slice(0,10001):[])){if(x&&validStep(x.s)&&x.s>0&&x.s<=p.step&&numeric(x.l)!==null)history.set(x.s,{s:x.s,l:x.l});}
+  if(!history.has(p.step))continue;
+  const perf=new Map();for(const x of (Array.isArray(p.training_history)?p.training_history.slice(0,512):[])){if(!x||!validStep(x.s)||x.s<=0||x.s>p.step)continue;const z={s:x.s};for(const k of ['speed','vram','lr'])if(numeric(x[k])!==null)z[k]=x[k];if(Object.keys(z).length>1)perf.set(z.s,z);}
+  const evals=new Map();for(const x of (Array.isArray(p.eval_metrics)?p.eval_metrics.slice(0,30):[])){if(!x||!validStep(x.step)||x.step<=0||x.step>p.step||x.local_eval_verified!==true)continue;const e={step:x.step,name:v4RunLabel(p.name)+' · '+x.step,is_swa:false,local_eval_verified:true};for(const k of LIVE_EVAL_FIELDS)if(numeric(x[k])!==null)e[k]=x[k];if(Object.keys(e).length>4)evals.set(e.step,e);}
+  const samples=new Map();for(const x of (Array.isArray(p.sample_manifest)?p.sample_manifest.slice(0,30):[])){if(!x||!validStep(x.step)||x.step<=0||x.step>p.step||x.local_sample_verified!==true)continue;const assets={};for(const [kind,v] of Object.entries(x.assets||{}).slice(0,6)){const m=typeof v?.path==='string'?v.path.match(FLASH_IMAGE_RE):null;if(m&&m[1]===p.name&&Number(m[2])===x.step&&m[3]===kind&&typeof v.sha256==='string'&&/^[0-9a-f]{64}$/.test(v.sha256)&&v.sha256.slice(0,16)===m[4]&&Number.isInteger(v.width)&&v.width>=256&&v.width<=4096&&Number.isInteger(v.height)&&v.height>=256&&v.height<=4096)assets[kind]=v.path;}if(Object.keys(assets).length)samples.set(x.step,{step:x.step,assets});}
+  out.set(p.name,{name:p.name,family:'flash',gpu:'RTX 4060 Laptop',phase:p.phase,step:p.step,max_steps:p.max_steps,source_ts:numeric(p.source_ts)||0,loss:history.get(p.step).l,lr:numeric(p.lr),sps:numeric(p.sps),vram_mb:numeric(p.vram_mb),elapsed_s:numeric(p.elapsed_s),params_m:numeric(p.params_m),loss_history:[...history.values()].sort((a,b)=>a.s-b.s),training_history:[...perf.values()].sort((a,b)=>a.s-b.s),eval_metrics:[...evals.values()].sort((a,b)=>a.step-b.step),sample_manifest:[...samples.values()].sort((a,b)=>a.step-b.step)});
+ }
+ return [...out.values()];
+}
+const FLASH_NORMALIZE=normalizeLive;
+normalizeLive=function(p){const result=FLASH_NORMALIZE(p);result.flash_runs=normalizeFlashRuns(p.flash_runs);result.flash_plan=p.flash_plan?.id==='A-F01'&&p.flash_plan?.state==='planned'&&p.flash_plan?.base==='A0.22';return result;};
+const FLASH_ACCEPT=acceptsLivePublication;
+acceptsLivePublication=function(old,next){
+ if(!FLASH_ACCEPT(old,next))return false;
+ if(!old||next.name!==old.name)return true;
+ const rows=new Map((next.flash_runs||[]).map(r=>[r.name,r]));
+ for(const p of old.flash_runs||[]){const r=rows.get(p.name);if(!r||r.step<p.step)return false;for(const field of ['eval_metrics','sample_manifest'])if(p[field].some(x=>!r[field].some(y=>y.step===x.step)))return false;}
+ return true;
+};
+function flashPhase(p){return p.phase==='recent_training'&&(Date.now()/1000-p.source_ts>150||p.source_ts>Date.now()/1000+30)?'stale':p.phase;}
+function flashRun(p){
+ const phase=flashPhase(p),labels={recent_training:'近期本地训练日志',stale:'等待后续本地日志',stopped:'本地训练记录已停止',complete:'短预算训练记录完成'};
+ return {name:p.name,source:'Flash 本地 RTX 4060 Laptop',arch_group:'flash',arch_label:'Flash A-F',status:phase==='recent_training'?'live':phase==='complete'?'done':'archived',v4_flash:true,flash_phase:phase,step:p.step,max_steps:p.max_steps,loss:p.loss,lr:p.lr,sps:p.sps,vram_gb:p.vram_mb===null?null:p.vram_mb/1024,params:p.params_m!==null?p.params_m+'M':'',badges:p.params_m!==null?[p.params_m+'M']:[],loss_history:p.loss_history,training_history:p.training_history,eval_metrics:p.eval_metrics,p40_metrics:[],flash_samples:p.sample_manifest,samples:[],ckpts:[],ckpt_meta:[],card_steps:[],prompts40_steps:[],tail_lines:p.loss_history.slice(-80).map(x=>`[${v4RunLabel(p.name)}] step ${x.s}/${p.max_steps} | loss=${x.l}`),extra_metrics:{elapsed_s:p.elapsed_s,peak_vram_mb:p.vram_mb},updated_ts:p.source_ts,stage:{kind:'live_telemetry',title:labels[phase],detail:FLASH_SCOPE+' · '+FLASH_NOTE+' · 仅真实本地日志，未直接探测GPU连接。',pct:p.step/p.max_steps*100}};
+}
+showHistoryAndLive=function(){
+ if(!HISTORY_DATA)return;
+ const history=freshHistoryRows();
+ if(!LIVE_DATA){DATA=Object.assign({},HISTORY_DATA,{runs:history,remote:{connected:false,error:'历史快照；当前实时GPU连接未验证'}});renderAll();return;}
+ const previous=HISTORY_DATA.runs.find(r=>r.name===LIVE_DATA.name),main=liveRun(LIVE_DATA,previous),flash=(LIVE_DATA.flash_runs||[]).map(flashRun),names=new Set([main.name,...flash.map(r=>r.name)]);
+ DATA=Object.assign({},HISTORY_DATA,{runs:[main,...flash,...history.filter(r=>!names.has(r.name))],flash_plan:LIVE_DATA.flash_plan,generated_at:liveTs(Math.max(LIVE_DATA.source_ts,...flash.map(r=>r.updated_ts)))+'（训练日志时间）',remote:{connected:false,error:'在线状态来自已同步的训练日志；未直接检测GPU连接'}});
+ renderAll();
+};
+const FLASH_RENDERSIDEBAR=renderSidebar;
+renderSidebar=function(){
+ FLASH_RENDERSIDEBAR();
+ if(!DATA)return;
+ const actual=DATA.runs.filter(isFlash), selected=DATA.runs.find(r=>r.name===selectedRun), flashMode=sidebarArch==='flash'||isFlash(selected);
+ if(flashMode){
+  const box=document.getElementById('gpuBox'),r=isFlash(selected)?selected:actual[0];
+  box.innerHTML=`<div class="gpu-head"><span style="color:#ffc069">◇ 本地 RTX 4060 Laptop</span></div><div class="sub">${r?esc(r.flash_phase==='recent_training'?'近期日志更新 · 未直接探测GPU':r.stage.title):'计划环境 · 尚无真实训练日志'}</div>`;
+ }
+ if(DATA.flash_plan&&!actual.length&&sidebarArch==='flash'){
+  const list=document.getElementById('runList');
+  list.innerHTML='<div class="flash-plan-card"><span class="arch-tag arch-flash">A-F · 计划</span><strong>'+FLASH_PLAN_TEXT+'</strong><span>目标 6层 / d256 / P2 · 约13M参数（计划）</span><span>目标步数待真实 40-step 实测后冻结；未开始正式训练。</span><span>无真实日志、指标、采样或权重，不计入运行总数。</span></div>';
+ }
+};
+const FLASH_RENDERSELECTOR=renderSelector;
+renderSelector=function(){
+ FLASH_RENDERSELECTOR();const run=DATA?.runs?.find(r=>r.name===selectedRun);if(!run)return;
+ const host=document.getElementById('selectorDrawer');
+ if(host){const note=document.createElement('div');note.className='flash-comparison-note';note.textContent=isFlash(run)?FLASH_NOTE:'A-F 短预算实验独立比较；请从侧栏选择真实 A-F 运行。';host.prepend(note);}
+};
+function withScopedComparisons(fn,args){const prev=compareSet;compareSet=new Set([...prev].filter(n=>flashScopeMatches(DATA?.runs?.find(r=>r.name===n))&&DATA?.runs?.some(r=>r.name===n)));try{return fn(...args);}finally{compareSet=prev;}}
+const FLASH_CHART=renderChart;renderChart=function(...a){return withScopedComparisons(FLASH_CHART,a);};
+const FLASH_EVAL=renderEvalTable;renderEvalTable=function(...a){return withScopedComparisons(FLASH_EVAL,a);};
+const FLASH_TOGGLE=toggleCompare;toggleCompare=function(name){const r=DATA?.runs?.find(x=>x.name===name);if(r&&flashScopeMatches(r))return FLASH_TOGGLE(name);};
+const FLASH_PRESET=applyPreset;applyPreset=function(kind){const r=DATA?.runs?.find(x=>x.name===selectedRun);if(!isFlash(r))return FLASH_PRESET(kind);compareSet.clear();if(!['clear','onlyCurrent'].includes(kind))for(const x of DATA.runs.filter(isFlash)){if(x.name!==selectedRun&&x.loss_history.length>=2&&compareSet.size<2)compareSet.add(x.name);}localStorage.setItem('sp_compare_runs',JSON.stringify([...compareSet]));renderChart();renderSelector();renderEvalTable();};
+const FLASH_V4STATUS=v4StatusLabel;v4StatusLabel=function(r){return isFlash(r)?({'recent_training':'本地日志','stale':'日志暂未更新','stopped':'已停止','complete':'短预算完成'}[r.flash_phase]||'本地记录'):FLASH_V4STATUS(r);};
+const FLASH_OVERVIEW=v4RenderOverview;
+v4RenderOverview=function(r){
+ if(!isFlash(r))return FLASH_OVERVIEW(r);
+ const host=document.getElementById('v4Overview');if(!host)return;document.body.classList.add('v4-ready');v4InitNav();
+ const n=r.step,max=r.max_steps,pct=Math.min(100,n/max*100),loss=r.loss_history||[],perf=r.training_history||[],m=(r.flash_samples||[]),e=r.eval_metrics||[];
+ const nodes=[...new Set([...m.map(x=>x.step),...e.map(x=>x.step)])].sort((a,b)=>a-b);
+ host.innerHTML=`<section class="v4-hero flash-hero"><div><div class="v4-kicker">FLASH / LOCAL EXPERIMENT · ${esc(v4RunLabel(r.name))}</div><div class="v4-hero-title"><div class="v4-hero-step">${n.toLocaleString('zh-CN')}<em>/ ${max.toLocaleString('zh-CN')} 步</em></div><div class="v4-hero-pct">${pct.toFixed(1)}%</div></div><div class="v4-hero-progress" role="progressbar" aria-label="Flash 实际训练进度" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%"></span></div><div class="flash-comparison-note">${FLASH_SCOPE}<br>${FLASH_NOTE}</div><div class="flash-nodes">${nodes.length?nodes.map(s=>`<span>${v4StepLabel(s)} · ${m.some(x=>x.step===s)?'本地采样 SHA':''}${m.some(x=>x.step===s)&&e.some(x=>x.step===s)?' / ':''}${e.some(x=>x.step===s)?'本地评测':''}</span>`).join(''):'尚无真实评测或采样节点'}</div></div><div class="v4-hero-right"><div><div class="v4-phase ${r.flash_phase==='recent_training'?'is-active':r.flash_phase==='stale'?'is-stale':''}"><span class="v4-phase-dot"></span>${v4StatusLabel(r)}</div><div class="v4-hero-note">本地 RTX 4060 Laptop · 未直接探测 GPU<br>源日志 ${esc(liveTs(r.updated_ts))} · 网页5s查询</div></div><div class="v4-facts"><div class="v4-fact"><div class="v4-fact-label">本地生成图节点</div><b>${m.length}</b><div class="v4-fact-sub">仅真实 PNG / SHA，不代表 G 归档</div></div><div class="v4-fact"><div class="v4-fact-label">本地评测节点</div><b>${e.length}</b><div class="v4-fact-sub">无正式 PA/P40 实判则不计分</div></div></div></div></section><div class="v4-kpi-grid">${v4Kpi('训练 Loss','',r.loss,5,loss,'l','#ffc069','真实短预算日志 · 最多64点，原始日志留存')}${v4Kpi('训练速度','it/s',r.sps,2,perf,'speed','#ffa9ba','本地日志，不是实时 GPU 监测')}${v4Kpi('日志显存','GB',r.vram_gb,2,perf,'vram','#79aef0','本地 RTX 4060 Laptop')}${v4Kpi('学习率','',r.lr,6,perf,'lr','#f0bd7e','真实 LR 日志')}</div>`;
+};
+let FLASH_PREVIEW_RUN='',FLASH_PREVIEW_KEY='';
+const FLASH_PREVIEW=renderPreview;
+renderPreview=function(){
+ const r=DATA?.runs?.find(x=>x.name===selectedRun);
+ const existing=document.getElementById('flashSampleGallery');
+ if(!isFlash(r)){if(existing)existing.style.display='none';FLASH_PREVIEW_RUN='';FLASH_PREVIEW_KEY='';return FLASH_PREVIEW();}
+ const sheet=document.getElementById('sheetWrap');let gallery=existing;
+ if(!gallery){gallery=document.createElement('div');gallery.id='flashSampleGallery';sheet.appendChild(gallery);}
+ gallery.style.display='grid';sheet.style.display='block';
+ for(const id of ['liveArchivedGallery','cardsGrid','comparePanel','sec3d','customWrap','prompts40Wrap','uvWrap','cardSetToggle','cardSetSep']){const el=document.getElementById(id);if(el)el.style.display='none';}
+ const cards=document.getElementById('btnViewCards'),compare=document.getElementById('btnViewCompare'),sheetBtn=document.getElementById('btnViewSheet');if(cards){cards.disabled=true;cards.title='Flash 实际生成图以本地网格展示';cards.className='sm';}if(compare)compare.className='sm';if(sheetBtn)sheetBtn.className='sm on';
+ const nodes=r.flash_samples||[],sl=document.getElementById('stepSlider'),prev=document.getElementById('btnStepPrev'),next=document.getElementById('btnStepNext'),lbl=document.getElementById('stepLabel');
+ if(FLASH_PREVIEW_RUN!==r.name||selectedSampleIdx<0||selectedSampleIdx>=nodes.length)selectedSampleIdx=nodes.length-1;FLASH_PREVIEW_RUN=r.name;
+ const entry=nodes[selectedSampleIdx],key=r.name+':'+JSON.stringify(entry||null);
+ sl.disabled=!entry;sl.max=String(Math.max(0,nodes.length-1));sl.value=String(Math.max(0,selectedSampleIdx));prev.disabled=!entry||selectedSampleIdx===0;next.disabled=!entry||selectedSampleIdx===nodes.length-1;lbl.textContent=entry?'step '+entry.step:'—';
+ document.getElementById('previewTitle').textContent=entry?`Flash · 本地真实采样（${v4RunLabel(r.name)} · step ${entry.step}）`:'Flash · 暂无真实生成图';
+ if(FLASH_PREVIEW_KEY===key)return;FLASH_PREVIEW_KEY=key;gallery.replaceChildren();
+ const note=document.createElement('div');note.className='sub';note.textContent=entry?'本地实际生成图 · SHA 核验 · 非 G 归档，不等于正式评分':'仅在真实生成并通过本地 SHA 校验后显示；不会使用其他模型样图或训练数据填充。';gallery.appendChild(note);
+ if(entry)for(const [kind,path] of Object.entries(entry.assets)){const box=document.createElement('div');box.className='sheet-section';const title=document.createElement('div');title.className='sheet-label';title.textContent=kind==='preview'?'Flash 本地生成预览':LIVE_SAMPLE_LABELS[kind]||kind;box.appendChild(title);const img=document.createElement('img');img.className='preview-img';img.alt=title.textContent;img.loading='lazy';img.decoding='async';img.src=['localhost','127.0.0.1'].includes(location.hostname)?path:SAMPLE_RAW+path;img.onclick=()=>openZoom(img.src,title.textContent);img.onerror=()=>{if(!img.dataset.retry){img.dataset.retry='1';img.src=SAMPLE_GITHUB+path+'?t='+Date.now();}else img.alt='真实生成图暂时未加载';};box.appendChild(img);gallery.appendChild(box);}
+};
 
 
 /* Init */
