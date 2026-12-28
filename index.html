@@ -2072,7 +2072,7 @@ function renderSelector(){
   const archCounts = { all: eligible.length, manual: 0, auto: 0, flash: 0 };
   eligible.forEach(r => { archCounts[runArch(r)]++; });
   document.getElementById('selectorArchTabs').innerHTML = [
-    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F']
+    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
   ].map(([k, lbl]) => `<span class="pill-tab ${selectorArch===k?'on':''}" onclick="setSelectorArch('${k}')">${lbl}<span class="cnt">${archCounts[k]}</span></span>`).join('');
 
   // Status filter tabs
@@ -2126,7 +2126,7 @@ function renderSidebar(){
   const archCounts = { all: DATA.runs.length, manual: 0, auto: 0, flash: 0 };
   DATA.runs.forEach(r => { archCounts[runArch(r)]++; });
   document.getElementById('sidebarArchTabs').innerHTML = [
-    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F']
+    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
   ].map(([k, lbl]) => `<span class="pill-tab ${sidebarArch===k?'on':''}" onclick="setSidebarArch('${k}')">${lbl}<span class="cnt">${archCounts[k]}</span></span>`).join('');
 
   const counts = { all: DATA.runs.length, live: 0, done: 0, archived: 0 };
@@ -2837,7 +2837,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') stepSample(1);
 });
 
-/* DASHBOARD_LIVE_SYNC_V4_4_FLASH */
+/* DASHBOARD_LIVE_SYNC_V4_4_1_FLASH */
 const LIVE_NAME = 'a22_scratch_d448_backtext_200k_4090';
 const LIVE_RAW = 'https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/live-status.json';
 const LIVE_RAW_ALT='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/refs/heads/dashboard-live/live-status.json';
@@ -3124,7 +3124,12 @@ async function pollLive(){
  if(raw){const best=LIVE_DATA?preferLive(raw,LIVE_DATA):raw;const bestKey=JSON.stringify(best);if(bestKey!==LIVE_BEST_SIGNATURE){LIVE_BEST_SIGNATURE=bestKey;LIVE_LAST_BEST_CHANGE=now;}}
  // Only one unauthenticated Contents API fallback per 90 seconds per page;
  // don't hammer the API or failed raw alias if both feeds briefly fail.
- if((!raw||((raw.phase==='recent_training'||raw.phase==='stale')&&now-LIVE_LAST_BEST_CHANGE>=30000))&&now-LIVE_LAST_API>=90000){
+ // Flash remains active as a family while A0.22's root payload is stopped.
+ // Old GitHub raw CDN aliases can serve an earlier A22-only publication for
+ // minutes. Missing Flash plan metadata triggers one fallback immediately;
+ // an unchanged Flash feed uses the same 90s bounded API fallback cadence.
+ const flashFallback=raw&&raw.flash_plan&&(!raw.flash_plan_seen||now-LIVE_LAST_BEST_CHANGE>=30000);
+ if((!raw||flashFallback||((raw.phase==='recent_training'||raw.phase==='stale')&&now-LIVE_LAST_BEST_CHANGE>=30000))&&now-LIVE_LAST_API>=90000){
    try{raw=preferLive(await pollViaApi(),raw);}catch(e){}
  }
  if(!raw)throw new Error('Public telemetry unavailable');return raw;
@@ -3348,7 +3353,7 @@ function normalizeFlashRuns(rows){
  return [...out.values()];
 }
 const FLASH_NORMALIZE=normalizeLive;
-normalizeLive=function(p){const result=FLASH_NORMALIZE(p);result.flash_runs=normalizeFlashRuns(p.flash_runs);result.flash_plan=p.flash_plan?.id==='A-F01'&&p.flash_plan?.state==='planned'&&p.flash_plan?.base==='A0.22';return result;};
+normalizeLive=function(p){const result=FLASH_NORMALIZE(p);result.flash_runs=normalizeFlashRuns(p.flash_runs);result.flash_plan_seen=p.flash_plan?.id==='A-F01'&&p.flash_plan?.state==='planned'&&p.flash_plan?.base==='A0.22';result.flash_plan=result.flash_plan_seen||(p.flash_plan==null&&p.name===LIVE_NAME);return result;};
 const FLASH_ACCEPT=acceptsLivePublication;
 acceptsLivePublication=function(old,next){
  if(!FLASH_ACCEPT(old,next))return false;
