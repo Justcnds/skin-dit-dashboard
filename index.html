@@ -1079,6 +1079,26 @@
   }
   .eval-table tr:last-child td { border-bottom: none; }
 </style>
+<style>
+/* DASHBOARD_V4_VISUAL_SYSTEM */
+:root{--bg:#0a101b;--panel:#111b2a;--panel2:#152235;--panel3:#1b2c43;--border:#27374e;--border-strong:#3c526c;--text:#eaf2fa;--text-dim:#becde0;--muted:#8fa4be;--accent:#56d6d0;--accent-soft:rgba(86,214,208,.13);--green:#5ce4a9;--green-soft:rgba(92,228,169,.12);--purple:#aca1ff;--purple-soft:rgba(172,161,255,.13);--amber:#f1bf72;--red:#f28c93;--radius:16px;--radius-sm:10px;--shadow:0 16px 42px rgba(0,0,0,.28);--v4-current:#5fe1d4;--v4-ref:#ada1fa;--v4-surface:#0c1523}
+html{color-scheme:dark}body{background:radial-gradient(ellipse at 75% 0%,rgba(41,76,110,.13),transparent 42%),var(--bg);font-family:"Inter","Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-size:14px}
+main{padding:22px 30px 46px;scrollbar-gutter:stable}.main-inner{max-width:1540px}
+aside{width:286px;background:linear-gradient(180deg,#121d2b,#0d1623);border-color:#243449}body.sidebar-collapsed aside{margin-left:-286px}.side-top{padding:19px 13px 14px;gap:13px}.brand{font-size:16px;letter-spacing:-.025em}.brand-dot{width:13px;height:13px;border-radius:4px;background:conic-gradient(from 50deg,#5fe1d4,#8c8bff,#468da8,#5fe1d4);box-shadow:0 0 16px rgba(95,225,212,.32)}.gpu-box{background:#101b2a;border:1px solid #31445c;padding:10px 11px;line-height:1.65;border-radius:12px}.run-list{padding:12px 10px 24px;gap:5px}.run-item{border-color:transparent;background:rgba(29,44,65,.45);border-radius:11px;padding:10px}.run-item:hover{background:#1b2a40}.run-item.active{border-color:rgba(95,225,212,.5);background:linear-gradient(125deg,rgba(95,225,212,.10),rgba(29,44,65,.76));box-shadow:inset 3px 0 0 #5fe1d4}.run-item.active .run-title{color:#d8fffb}.run-item .mini-bar{height:5px;background:#111c2b}.run-title{font-weight:600}.search-input{background:#0c1623;border-radius:9px;padding:8px 11px}.pill-tab{background:#172437;border-color:#2b3d54;padding:4px 9px}.pill-tab.on{background:rgba(86,214,208,.13);color:#b1fff4;border-color:rgba(86,214,208,.46)}
+.top-row{align-items:flex-start;margin-bottom:16px;gap:12px}.title-block{min-width:220px}.title-line{gap:10px}.title-line h1{font-size:clamp(17px,2.1vw,24px);line-height:1.35;word-break:break-word;font-weight:750;letter-spacing:-.025em}.header-actions{gap:7px}.sync-pill{border-color:#30455e;background:#111b2a;color:#b9cbdf;min-height:28px}.header-actions button,.sm,button{border-radius:9px}.sub{color:#8fa4be;line-height:1.5}.card{box-shadow:0 5px 21px rgba(0,0,0,.12);background:linear-gradient(180deg,rgba(20,32,49,.98),rgba(16,26,41,.98));border-color:#2a3a51;padding:20px 22px;margin-bottom:20px}.card-title{font-size:16px;font-weight:700;letter-spacing:-.01em}.card-head{margin-bottom:14px}.chart-toolbar{background:#101a2a;border-radius:12px;padding:9px 12px;border-color:#283950}.chart-stage{background:linear-gradient(180deg,#0b1523,#0c1420);border-radius:12px;border-color:#283b51}.selector-panel{background:#101a2a;border-radius:12px}.chart-hint-row{font-size:11px;letter-spacing:.02em}
+.v4-nav{position:sticky;top:-22px;z-index:22;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:8px 10px;margin:0 0 16px;border:1px solid #2a3d54;border-radius:12px;background:rgba(15,25,39,.94);backdrop-filter:blur(14px);box-shadow:0 6px 17px rgba(0,0,0,.16)}.v4-nav-label{font-size:10px;font-weight:800;letter-spacing:.13em;color:#7692ae;margin-right:10px;white-space:nowrap}.v4-nav button{flex:0 0 auto;background:transparent;border:1px solid transparent;color:#bac9dc;padding:7px 12px;font-size:12px;font-weight:650}.v4-nav button:hover,.v4-nav button:focus-visible{border-color:#395970;background:#192d43;color:#f2fcff}.v4-nav button.active{background:rgba(95,225,212,.12);color:#b6fff4;border:1px solid rgba(95,225,212,.3)}.v4-nav .v4-nav-spacer{flex:1}.v4-nav-status{font-size:10px;color:#95afc3;white-space:nowrap;padding:0 6px}.v4-section-anchor{scroll-margin-top:65px}
+.v4-ready #kpiRow,.v4-ready .prog-bar,.v4-ready #stageBanner{display:none!important}.v4-overview{margin-bottom:20px}.v4-hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,.8fr);gap:20px;border:1px solid #365065;background:radial-gradient(ellipse at 0 0,rgba(58,132,146,.12),transparent 65%),linear-gradient(135deg,#14283c,#152033 62%,#161d34);padding:24px 26px;border-radius:19px;box-shadow:0 12px 32px rgba(0,0,0,.15);position:relative;overflow:hidden}.v4-hero::before{position:absolute;top:0;left:26px;right:26px;height:1px;background:linear-gradient(90deg,transparent,#6fd7d5 35%,#a79bff 70%,transparent);content:"";opacity:.6}.v4-kicker{font-size:11px;letter-spacing:.12em;font-weight:750;color:#9cb8ca;display:flex;align-items:center;gap:9px}.v4-kicker::before{content:"";height:8px;width:8px;border-radius:2px;background:#5fe1d4}.v4-hero-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:12px 0 7px}.v4-hero-step{font-size:clamp(38px,4.3vw,66px);font-weight:780;letter-spacing:-.065em;color:#f3fbff;line-height:1;font-variant-numeric:tabular-nums}.v4-hero-step em{font-style:normal;font-size:20px;font-weight:500;color:#a4bbc9;letter-spacing:-.02em;margin-left:6px}.v4-hero-pct{font-size:22px;color:#96f8e6;font-weight:750;letter-spacing:-.03em;margin-left:auto}.v4-hero-progress{height:8px;border-radius:100px;background:#263c50;overflow:hidden;margin:13px 0 12px}.v4-hero-progress span{height:100%;display:block;border-radius:100px;background:linear-gradient(90deg,#44a5bb,#78e9d1);box-shadow:0 0 16px rgba(91,229,216,.25);transition:width .35s}.v4-milestones{display:grid;grid-template-columns:repeat(var(--milestones,10),minmax(0,1fr));gap:4px;align-items:start}.v4-milestone{min-width:0;text-align:center;display:flex;flex-direction:column;gap:5px;align-items:center}.v4-milestone b{display:block;width:100%;height:11px;border:1px solid #3c4e67;border-radius:4px;background:#1d2a3e}.v4-milestone.logged b{background:#376778;border-color:#72afa7}.v4-milestone.archived b{background:#57c8b8;border-color:#87e6d7}.v4-milestone.reviewed b{background:repeating-linear-gradient(135deg,#77eed0,#77eed0 4px,#3cae9a 4px,#3cae9a 7px);border-color:#aaffeb}.v4-milestone span{font-size:9px;color:#8fa4be;white-space:nowrap}.v4-legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:10px;color:#a3b6c9;margin-top:12px;line-height:1.5}.v4-dot{width:8px;height:8px;display:inline-block;border-radius:2px;margin-right:5px;vertical-align:middle}.v4-hero-right{padding:3px 0 3px 20px;border-left:1px solid rgba(143,176,200,.18);min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.v4-phase{display:inline-flex;align-items:center;gap:8px;font-weight:750;font-size:14px;color:#e6f3fa;padding:7px 10px;width:max-content;max-width:100%;border-radius:8px;background:#263c50;border:1px solid #415d71}.v4-phase.is-active{background:rgba(92,228,169,.11);color:#b0ffe1;border-color:rgba(92,228,169,.38)}.v4-phase.is-stale{background:rgba(241,191,114,.1);color:#ffdeab;border-color:rgba(241,191,114,.36)}.v4-phase .v4-phase-dot{height:7px;width:7px;border-radius:50%;background:currentColor;flex:0 0 auto}.v4-phase.is-active .v4-phase-dot{box-shadow:0 0 0 4px rgba(92,228,169,.12)}.v4-hero-note{font-size:11px;line-height:1.55;color:#a2b6cb;margin-top:5px;overflow-wrap:anywhere}.v4-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.v4-fact{background:rgba(10,19,32,.55);border:1px solid rgba(81,111,139,.3);padding:12px;border-radius:11px;min-width:0}.v4-fact b{display:block;font-size:23px;color:#eaf7fb;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.08;margin:3px 0 4px}.v4-fact b small{font-size:11px;font-weight:550;color:#91a9be;margin-left:3px}.v4-fact .v4-fact-label{font-size:10px;color:#8fa9bc;font-weight:650}.v4-fact .v4-fact-sub{font-size:10px;color:#9cb3c9;line-height:1.4}.v4-details-mini{font-size:11px;color:#aabdd0;line-height:1.6;overflow-wrap:anywhere}.v4-details-mini summary{cursor:pointer;color:#b1e7e5}.v4-details-mini p{margin:7px 0 0}.v4-hero-foot{font-size:10px;color:#a3b6c9;line-height:1.5}
+.v4-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:13px}.v4-kpi{background:linear-gradient(150deg,#17273a,#111c2b);border:1px solid #2e4156;border-radius:15px;min-width:0;padding:15px 15px 12px;position:relative;overflow:hidden}.v4-kpi-head{display:flex;justify-content:space-between;align-items:center;gap:5px;color:#a5b8ce;font-size:12px;font-weight:650}.v4-kpi-head .v4-kpi-unit{font-size:9px;letter-spacing:.05em;color:#7894ad}.v4-kpi-value{font-size:clamp(23px,2.4vw,32px);font-weight:730;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:#f0f7fe;margin:7px 0 4px;white-space:nowrap}.v4-kpi-value small{font-size:12px;color:#a0b4cb;font-weight:500;margin-left:4px;letter-spacing:0}.v4-kpi-plot{height:48px;width:100%;margin-top:4px}.v4-kpi-plot svg{display:block;height:100%;width:100%;overflow:visible}.v4-kpi-foot{font-size:10px;color:#8ea7be;line-height:1.45;margin-top:7px;min-height:15px}.v4-empty-plot{display:flex;align-items:center;justify-content:center;font-size:11px;color:#7894ad;height:100%;border:1px dashed #30445c;border-radius:8px;background:rgba(8,16,27,.26)}
+.v4-eval-wrap{margin-bottom:16px}.v4-eval-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 12px}.v4-eval-heading{font-size:16px;font-weight:740;color:#e9f6fb;letter-spacing:-.01em}.v4-eval-sub{font-size:11px;color:#90a7be;line-height:1.55;margin-top:5px;max-width:700px}.v4-eval-control{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:#a9bbd0}.v4-select{max-width:250px;min-width:100px;padding:7px 9px;background:#0e1b2b;border:1px solid #334b61;border-radius:9px;color:#e2f4fc;font-size:11px}.v4-eval-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 12px;color:#9bb2c8;font-size:11px}.v4-legend-line{display:inline-block;width:16px;height:3px;border-radius:4px;margin-right:6px;vertical-align:middle}.v4-eval-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.v4-metric-card{border:1px solid #2d4056;border-radius:15px;background:linear-gradient(155deg,#192b40,#121e2e);padding:14px 14px 12px;min-width:0;display:flex;flex-direction:column;gap:8px}.v4-metric-card:nth-child(7){grid-column:span 3;display:grid;grid-template-columns:minmax(140px,.7fr) minmax(220px,1fr) minmax(200px,.9fr);gap:16px;align-items:center;background:linear-gradient(135deg,rgba(54,72,91,.8),rgba(22,37,56,.9))}.v4-metric-title{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:720;color:#d3e3f3;line-height:1.35}.v4-metric-num{font-size:10px;color:#7d9db9;letter-spacing:.07em;margin-right:5px}.v4-metric-direction{font-size:10px;color:#97b7c9;font-weight:550;white-space:nowrap}.v4-metric-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;font-size:28px;line-height:1.05;letter-spacing:-.035em;font-weight:750;font-variant-numeric:tabular-nums;color:#e9f5fc;margin:3px 0}.v4-metric-value small{font-size:12px;font-weight:500;color:#9bb1c6;letter-spacing:0}.v4-delta{font-size:10px;line-height:1.1;padding:3px 6px;border-radius:7px;background:#23384c;color:#c0d2e2;white-space:nowrap;font-weight:650;letter-spacing:0}.v4-delta.good{color:#a5f7d6;background:rgba(80,214,168,.12)}.v4-delta.bad{color:#ffc8c6;background:rgba(242,140,147,.13)}.v4-metric-sub{font-size:10px;line-height:1.5;color:#99b0c5;min-height:16px}.v4-metric-chart{width:100%;min-height:87px}.v4-metric-chart svg{width:100%;height:auto;display:block}.v4-compare-bars{display:flex;flex-direction:column;gap:7px;min-width:0}.v4-bar-row{display:grid;grid-template-columns:minmax(75px,1fr) minmax(46px,1.5fr) auto;align-items:center;gap:8px;font-size:10px;color:#b4c7dc;white-space:nowrap}.v4-bar-row .v4-bar-title{overflow:hidden;text-overflow:ellipsis}.v4-bar-track{height:7px;border-radius:100px;background:#293c52;overflow:hidden}.v4-bar-track>span{display:block;height:100%;border-radius:100px}.v4-bar-null{color:#6f8ba3;text-align:right;font-size:10px}.v4-bar-value{font-variant-numeric:tabular-nums;color:#e4edf9;font-weight:650}.v4-metric-foot{font-size:10px;line-height:1.45;color:#829bb4;min-height:14px}.v4-eval-empty{padding:32px 16px;border:1px dashed #3a506a;background:rgba(13,26,41,.48);border-radius:14px;text-align:center;font-size:13px;color:#a0b7cc;line-height:1.7}.v4-eval-details{border:1px solid #31465d;border-radius:13px;padding:10px 12px;background:#111d2c}.v4-eval-details summary{display:list-item;cursor:pointer;font-size:12px;font-weight:650;color:#c6ddeb;padding:5px}.v4-eval-details[open] summary{margin-bottom:12px}.v4-eval-details .eval-table th{background:#1b2b40}.v4-eval-details .eval-table td{font-size:11px}.v4-eval-details .eval-table-wrap{overflow-x:auto}
+#liveArchivedGallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}#liveArchivedGallery>.sub{grid-column:1/-1;margin:0!important;padding:10px 12px;border-radius:10px;background:rgba(86,214,208,.08);border:1px solid rgba(86,214,208,.2);color:#b4efed}#liveArchivedGallery .sheet-section{margin:0;border:1px solid #2c4158;border-radius:13px;padding:10px;background:#0d1726;min-width:0}#liveArchivedGallery .sheet-section[data-kind="mixed20"]{grid-column:1/-1}#liveArchivedGallery .sheet-label{line-height:1.45;gap:8px;flex-wrap:wrap;font-size:11px;color:#b3ccdf}#liveArchivedGallery .preview-img{border:1px solid #2c4055;border-radius:8px;background:#141d2d;width:100%;height:auto;display:block}#previewCard{scroll-margin-top:70px}#previewCard .gallery-toolbar{gap:6px}
+@media(max-width:1220px){.v4-eval-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v4-metric-card:nth-child(7){grid-column:span 2}.v4-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v4-hero{grid-template-columns:minmax(0,1fr) minmax(230px,.8fr);padding:20px;gap:16px}.v4-hero-right{padding-left:15px}.v4-hero-step{font-size:48px}}
+@media(max-width:980px){aside{width:min(300px,85vw)}main{padding:16px 16px 34px}.v4-nav{top:-16px}.v4-hero{grid-template-columns:minmax(0,1fr) minmax(220px,.7fr)}.card{padding:17px}}
+@media(max-width:680px){main{padding:12px 12px 28px;scrollbar-gutter:auto}.top-row{gap:12px}.title-line h1{font-size:17px;max-width:calc(100% - 40px);overflow-wrap:anywhere}.header-actions{width:100%;justify-content:flex-start}.v4-nav{top:-12px;padding:6px;gap:2px;margin-bottom:12px}.v4-nav-label,.v4-nav-status,.v4-nav-spacer{display:none}.v4-nav button{padding:7px 9px;font-size:11px}.v4-hero{grid-template-columns:1fr;padding:17px;gap:14px}.v4-hero-right{padding:13px 0 0;border-left:0;border-top:1px solid rgba(143,176,200,.18);gap:10px}.v4-hero-step{font-size:47px}.v4-hero-step em{font-size:16px}.v4-hero-pct{font-size:19px}.v4-milestone span{font-size:8px}.v4-milestones{gap:2px}.v4-kpi-grid{gap:8px}.v4-kpi{padding:11px}.v4-kpi-value{font-size:24px}.v4-kpi-value small{font-size:10px}.v4-kpi-head{font-size:11px}.v4-kpi-plot{height:43px}.v4-eval-grid{grid-template-columns:1fr;gap:10px}.v4-metric-card:nth-child(7){grid-column:auto;display:flex;gap:8px;align-items:stretch}.v4-metric-card{padding:14px}.v4-metric-chart svg{max-height:150px}.v4-select{max-width:100%;flex:1}.v4-eval-control{width:100%}.card{padding:13px;margin-bottom:16px}.card-title{font-size:14px}.card-head{gap:10px}.v4-eval-details{padding:8px}.v4-bar-row{grid-template-columns:100px minmax(35px,1fr) auto}.v4-section-anchor{scroll-margin-top:53px}#liveArchivedGallery{grid-template-columns:1fr}#liveArchivedGallery .sheet-section[data-kind="mixed20"]{grid-column:auto}.v4-facts{gap:8px}.v4-fact b{font-size:21px}.v4-fact{padding:10px}.chart-toolbar{padding:7px}.controls{gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.v4-p40-status{display:flex;flex-direction:column;gap:3px;font-size:10px;color:#9db3c9;line-height:1.5;border-top:1px solid #3b5066;margin-top:8px;padding-top:8px}.v4-p40-status b{font-size:11px;color:#cbdbed;font-weight:700}
+
+</style>
 </head>
 <body class="pixelated">
 <div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
@@ -1116,6 +1136,7 @@
       </div>
     </div>
 
+    <nav class="v4-nav" aria-label="训练看板导航"><span class="v4-nav-label">WORKSPACE</span><button class="active" data-target="v4Overview" onclick="v4Jump('v4Overview',this)">训练概览</button><button data-target="v4LossCard" onclick="v4Jump('v4LossCard',this)">Loss 曲线</button><button data-target="evalCard" onclick="v4Jump('evalCard',this)">评测分析</button><button data-target="previewCard" onclick="v4Jump('previewCard',this)">3D 采样</button><button data-target="v4RecordCard" onclick="v4Jump('v4RecordCard',this)">日志 / 权重</button><span class="v4-nav-spacer"></span><span class="v4-nav-status">实时日志 · 已核验采样</span></nav><div id="v4Overview" class="v4-overview v4-section-anchor"></div>
     <div id="stageBanner" style="display:none;margin:0 0 12px;padding:12px 16px;border-radius:10px;background:linear-gradient(90deg,rgba(251,191,36,.14),rgba(96,165,250,.12));border:1px solid rgba(251,191,36,.42);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
       <div style="display:flex;align-items:center;gap:10px;">
         <span style="width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 10px #fbbf24;display:inline-block;flex-shrink:0;"></span>
@@ -1130,7 +1151,7 @@
     <div class="prog-bar"><div id="progFill" style="width:0%"></div></div>
 
     <!-- Loss Chart Card -->
-    <div class="card">
+    <div class="card v4-section-anchor" id="v4LossCard">
       <div class="card-head">
         <div class="card-title">Loss 曲线对比与缩放分析</div>
         <div class="controls" id="chartRangePresets">
@@ -1191,15 +1212,15 @@
     </div>
 
     <!-- Arch & Eval Metrics Compare Card (7-Category 39-Metric Standard) -->
-    <div class="card" id="evalCard">
+    <div class="card v4-section-anchor" id="evalCard">
       <div class="card-head">
-        <div class="card-title">七大类皮肤评测指标（39 项 · mc-skin-eval-benchmark 主评分）</div>
+        <div class="card-title">评测分析 · 七类指标</div>
         <span class="sub" id="evalSubtitle">①对称性 · ②3D接缝 · ③局部切换 · ④P105美学 · ⑤洁净度 · ⑥Mixed-20 · ⑦PA-12准确度</span>
       </div>
-      <div id="eval7CatPanel" style="margin-bottom:14px"></div>
+      <section id="v4EvalViz" class="v4-eval-wrap"></section><details class="v4-eval-details"><summary>完整 39 项指标与原有节点对比表（展开）</summary><div id="eval7CatPanel" style="margin-bottom:14px"></div>
       <div style="overflow-x:auto">
         <table class="eval-table" id="evalTable"></table>
-      </div>
+      </div></details>
     </div>
 
     <!-- 3D Preview Gallery -->
@@ -1259,7 +1280,7 @@
     </div>
 
     <!-- Lower Grid: Checkpoints & Log Viewer -->
-    <div class="lower-grid">
+    <div class="lower-grid v4-section-anchor" id="v4RecordCard">
       <div class="card" style="margin-bottom:0">
         <div class="card-head">
           <div class="card-title">权重文件 Checkpoints <span class="sub num" id="ckptCount"></span></div>
@@ -1699,6 +1720,7 @@ function renderChart(){
     }
     const span = Math.max(maxY - minY, logScale ? 0.08 : 1e-4);
     minY -= span * 0.06;
+    if(!logScale && prepared.every(q=>q.ys.every(y=>y>=0))) minY=Math.max(0,minY);
     maxY += span * 0.08;
   }
   if (maxY <= minY) maxY = minY + 1e-4;
@@ -2116,7 +2138,7 @@ function renderSidebar(){
           <span class="run-title">${esc(shortRunName(r.name))}</span>
           <span class="arch-tag ${runArch(r)==='auto'?'arch-auto':'arch-manual'}">${runArch(r)==='auto'?'A0.x':'V1.x'}</span>
         </div>
-        ${isLive ? '<span class="pin-tag">LIVE</span>' : `<span class="badge ${r.status==='done'?'b-done':'b-arch'}">${statusLabel(r.status)}</span>`}
+        ${isLive ? '<span class="pin-tag">LIVE</span>' : `<span class="badge ${r.status==='done'?'b-done':'b-arch'}">${v4StatusLabel(r)}</span>`}
       </div>
       <div class="mini-bar" style="margin-bottom:2px"><div style="width:${pct.toFixed(1)}%;background:${isLive?'linear-gradient(90deg,var(--accent),var(--green))':(r.status==='done'?'var(--accent)':'#64748b')}"></div></div>
       <div class="run-meta">
@@ -2769,10 +2791,11 @@ function renderAll(){
   const archTxt = runArch(r) === 'auto' ? '自主 A0.x' : '手动 V 系列';
   document.getElementById('runStatusBadge').innerHTML =
     `<span class="arch-tag ${archCls}" style="font-size:11px;padding:2px 8px;margin-right:4px">${archTxt}</span>` +
-    `<span class="badge ${r.status==='live'?'b-live':(r.status==='done'?'b-done':'b-arch')}">${r.status==='live'?'● ':''}${statusLabel(r.status)}</span>`;
+    `<span class="badge ${r.status==='live'?'b-live':(r.status==='done'?'b-done':'b-arch')}">${r.status==='live'?'● ':''}${v4StatusLabel(r)}</span>`;
 
   renderConfigBadges(r);
   renderKPIs(r);
+  v4RenderOverview(r);
   renderChart();
   renderSelector();
   renderEvalTable();
@@ -2797,7 +2820,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') stepSample(1);
 });
 
-/* DASHBOARD_LIVE_SYNC_V3 */
+/* DASHBOARD_LIVE_SYNC_V4 */
 const LIVE_NAME = 'a22_scratch_d448_backtext_200k_4090';
 const LIVE_RAW = 'https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/live-status.json';
 const LIVE_API = 'https://api.github.com/repos/Justcnds/skin-dit-dashboard/contents/live-status.json?ref=dashboard-live';
@@ -2805,6 +2828,7 @@ const LIVE_RUN_RE=/^a[1-9][0-9]{0,2}_[a-z0-9_]{1,100}_4090$/;
 const LIVE_RECOVERY_PHASES=new Set(['none','cpu_verified','cardless_progress','cardless_stale','cardless_stopped']);
 const LIVE_EVAL_RECOVERY=new Set(['none','recovery_eval_ready','recovery_eval_paused','recovery_eval_stopped']);
 const LIVE_EVAL_FIELDS=['p2_mean_all','p2_median_all','p2_p90_all','warn_pct','severe_pct','s_mean_all','p2_head','p2_eye','p2_arms','p2_torso','p2_legs','cut_cross','cut_inner','cut_excess','cut_relative','sw_pos_back_l2','sw_hair_head_l2','sw_belt_torso_l2','aesthetic_avg','aesthetic_med','aesthetic_ge7','aesthetic_ge8','blk_pct','wht_pct','high_sat_pct','tv','mixed20_avg','mixed20_median'];
+const LIVE_CONTROLLER_PHASES=new Set(['none','train_log','eval_log','node_ready','archive_pending','provider_boot','stopped']);
 const LIVE_PHASES = new Set(['waiting','recent_training','stopped','stale','complete']);
 let HISTORY_DATA = null, LIVE_DATA = null, LIVE_BUSY = false, LIVE_LAST_API = 0;
 let LIVE_SIGNATURE='', LIVE_LAST_RAW_CHANGE=0, LIVE_RAW_SIGNATURE='', LIVE_RENDER_PHASE='';
@@ -2853,7 +2877,7 @@ function archivedImage(path,label){
   // Only normalized, content-addressed GitHub paths reach any image source.
   if(!SAMPLE_PATH_RE.test(path)) throw new Error('Invalid sample path');
   const local=['localhost','127.0.0.1'].includes(location.hostname);
-  const box=document.createElement('div');box.className='sheet-section';
+  const box=document.createElement('div');box.className='sheet-section';box.dataset.kind=path.match(SAMPLE_PATH_RE)[3];
   const head=document.createElement('div');head.className='sheet-label';
   const title=document.createElement('span');title.textContent=label;
   const note=document.createElement('span');note.className='sub';note.textContent='点击放大 · 已归档生成图';
@@ -2896,7 +2920,7 @@ function renderLiveSamplePreview(r){
   const entries=r.live_sample_manifest;
   if(!entries.length && r.samples?.length){if(gallery)gallery.style.display='none';return false;}
   if(!gallery){gallery=document.createElement('div');gallery.id='liveArchivedGallery';sheet.appendChild(gallery);}
-  document.getElementById('cardsGrid').style.display='none';document.getElementById('comparePanel').style.display='none';sheet.style.display='block';gallery.style.display='block';
+  document.getElementById('cardsGrid').style.display='none';document.getElementById('comparePanel').style.display='none';sheet.style.display='block';gallery.style.display='grid';
   for(const id of ['sec3d','customWrap','prompts40Wrap','uvWrap','cardSetToggle','cardSetSep']) {const e=document.getElementById(id);if(e)e.style.display='none';}
   if(cardsBtn){cardsBtn.disabled=true;cardsBtn.title='当前实时训练节点发布的是实际归档3D原图网格';cardsBtn.className='sm';}
   if(sheetBtn)sheetBtn.className='sm on';
@@ -2916,7 +2940,7 @@ function renderLiveSamplePreview(r){
   // Do not destroy loaded images every 10s when only loss/status changes.
   if(key===LIVE_GALLERY_KEY)return true;
   LIVE_GALLERY_KEY=key;gallery.replaceChildren();
-  const caption=document.createElement('div');caption.className='sub';caption.style.margin='6px 0 10px';caption.textContent='真实生成结果 · 5 张原始网格 · E/G/归档 SHA 已核验 · 每 1000 步自动更新';gallery.appendChild(caption);
+  const caption=document.createElement('div');caption.className='sub';caption.style.margin='6px 0 10px';caption.textContent='真实生成结果 · 5 张原始网格 · E/G/归档 SHA 已核验 · 每 1000 步更新 · P40 网格不等于正式评分';gallery.appendChild(caption);
   for(const kind of LIVE_SAMPLE_KINDS)gallery.appendChild(archivedImage(entry.assets[kind],LIVE_SAMPLE_LABELS[kind]));
   return true;
 }
@@ -2929,12 +2953,13 @@ function normalizeLive(p){
     if(o && validStep(o.s) && o.s<=p.step && numeric(o.l)!==null) h.set(o.s,o.l);
   }
   const a = p.archive || {}, r=p.recovery||{};
+  const perf=new Map();for(const o of (Array.isArray(p.training_history)?p.training_history.slice(0,512):[])){if(!o||!validStep(o.s)||o.s>p.step)continue;const row={s:o.s};for(const k of ['speed','vram','lr']){const v=numeric(o[k]);if(v!==null)row[k]=v;}if(Object.keys(row).length>1)perf.set(o.s,row);}
   return {name:p.name, phase:p.phase, step:p.step, max_steps:10000, source_ts:numeric(p.source_ts)||0,
-    controller_stop_ts:numeric(p.controller_stop_ts)||0,controller_ts:numeric(p.controller_ts)||0, archive_interruption:p.archive_interruption===true,
+    controller_stop_ts:numeric(p.controller_stop_ts)||0,controller_ts:numeric(p.controller_ts)||0,controller_phase:LIVE_CONTROLLER_PHASES.has(p.controller_phase)?p.controller_phase:'none', archive_interruption:p.archive_interruption===true,
     loss:numeric(p.loss), lr:numeric(p.lr), sps:numeric(p.sps), vram_mb:numeric(p.vram_mb),
     elapsed_s:numeric(p.elapsed_s), grad_norm:numeric(p.grad_norm), params_m:numeric(p.params_m),
     recovery:{cpu_checkpoint_verified:r.cpu_checkpoint_verified===true,phase:LIVE_RECOVERY_PHASES.has(r.phase)?r.phase:'none',observed_ts:numeric(r.observed_ts)||0},
-    loss_history:[...h].sort((a,b)=>a[0]-b[0]).map(([s,l])=>({s,l})),
+    loss_history:[...h].sort((a,b)=>a[0]-b[0]).map(([s,l])=>({s,l})), training_history:[...perf.values()].sort((a,b)=>a.s-b.s),
     eval_steps_observed:steps(p.eval_steps_observed), eval_recovery:LIVE_EVAL_RECOVERY.has(p.eval_recovery)?p.eval_recovery:'none',
     eval_metrics:normalizeEval(p.eval_metrics,p.name,p.step), sample_manifest:normalizeSamples(p.sample_manifest,p.name,p.step),
     archive:{log_visible:a.log_visible===true,status_visible:a.status_visible===true,step_dirs_visible:steps(a.step_dirs_visible)}};
@@ -2970,7 +2995,7 @@ function liveRun(p, previous){
     status:phase==='recent_training'?'live':phase==='complete'?'done':'archived',
     step:p.step,max_steps:10000,loss:p.loss,lr:p.lr,vram_gb:p.vram_mb===null?null:p.vram_mb/1024,
     sps:p.sps,params:p.params_m!==null?p.params_m+'M':'',badges:p.params_m!==null?[p.params_m+'M']:[],
-    loss_history:p.loss_history,samples:previous?.samples||[],ckpts:previous?.ckpts||[],ckpt_meta:previous?.ckpt_meta||[],
+    loss_history:p.loss_history,training_history:p.training_history,v4_phase:phase,v4_controller_phase:p.controller_phase,v4_controller_ts:p.controller_ts,samples:previous?.samples||[],ckpts:previous?.ckpts||[],ckpt_meta:previous?.ckpt_meta||[],
     eval_metrics:p.eval_metrics,live_sample_manifest:p.sample_manifest,card_steps:previous?.card_steps||[],prompts40_steps:previous?.prompts40_steps||[],
     tail_lines:lines,extra_metrics:{elapsed_s:p.elapsed_s,grad_norm:p.grad_norm,peak_vram_mb:p.vram_mb},updated_ts:p.source_ts,
     stage:{kind:'live_telemetry',title:titles[phase],detail:pieces.join(' · '),pct:p.step/100}
@@ -3078,6 +3103,90 @@ async function reloadData(manual){
     el.textContent=autoRefresh?'在线同步暂未响应 · 保留末次数据':'已暂停轮询';
   } finally{LIVE_BUSY=false;}
 }
+
+/* DASHBOARD_V4_VISUAL_ANALYTICS */
+let V4_REFERENCE_BY_RUN=new Map(),V4_NAV_READY=false;
+const V4_CUR='#5fe1d4',V4_REF='#ada1fa';
+const V4_METRICS=[
+ {id:'p2',key:'p2_mean_all',title:'对称性 · P2',direction:'lower',digits:4,unit:'',directionText:'↓ 越低越好',sub:e=>e?`警告 ${v4Fmt(e.warn_pct,1,'%')} · 严重 ${v4Fmt(e.severe_pct,1,'%')}`:'对称误差平均值'},
+ {id:'seam',key:'cut_cross',title:'3D 跨面接缝',direction:'lower',digits:2,unit:'',directionText:'↓ 越低越好',sub:e=>e?`内接缝 ${v4Fmt(e.cut_inner,2)} · 超额 ${v4Fmt(e.cut_excess,2)}`:'跨 UV 面边界色差'},
+ {id:'switch',key:'sw_hair_head_l2',title:'局部切换 · hair L2',direction:'neutral',digits:4,unit:'',directionText:'观察项 · 非单调',sub:e=>e?`腰带 ${v4Fmt(e.sw_belt_torso_l2,4)} · 背面 ${v4Fmt(e.sw_pos_back_l2,4)}`:'响应幅度，不设单调优劣'},
+ {id:'p105',key:'aesthetic_avg',title:'P105 美学',direction:'higher',digits:3,unit:'/10',max:10,directionText:'↑ 越高越好',sub:e=>e?`≥7 分 ${v4Fmt(e.aesthetic_ge7,0,'/80')} · 中位 ${v4Fmt(e.aesthetic_med,3)}`:'80 张样本的平均美学评分'},
+ {id:'clean',key:'blk_pct',title:'洁净度 · 死黑率',direction:'lower',digits:2,unit:'%',max:100,directionText:'↓ 越低越好',sub:e=>e?`死白 ${v4Fmt(e.wht_pct,2,'%')} · 过饱和 ${v4Fmt(e.high_sat_pct,2,'%')}`:'训练样本输出像素洁净度'},
+ {id:'mixed',key:'mixed20_avg',title:'Mixed-20 美学',direction:'higher',digits:3,unit:'/10',max:10,directionText:'↑ 越高越好',sub:e=>e?`超短 ${v4Fmt(e.mixed20_tiers?.['超短'],2)} · 长词 ${v4Fmt(e.mixed20_tiers?.['长词'],2)}`:'20 题跨长度平均评分'},
+ {id:'pa',key:'pa_overall_pct',title:'PA-12 · 36项正式视觉实判',direction:'higher',digits:1,unit:'%',max:100,directionText:'↑ 越高越好 · 排除 HSV',sub:e=>e&&e.pa_method==='vlm_checklist'?(Number.isInteger(e.pa_passed)&&e.pa_checks===36?`${e.pa_passed}/${e.pa_checks} 项 · 逐项视觉实判`:'已记录视觉实判'): '等待实际逐项视觉审核；不显示 HSV 初筛作为准确率'}
+];
+function v4Number(x){return typeof x==='number'&&Number.isFinite(x)?x:null;}
+function v4Fmt(x,d=2,unit=''){const v=v4Number(x);return v===null?'—':v.toFixed(d)+unit;}
+function v4RunLabel(name){const m=String(name||'').match(/^a(\d+)_/i);if(m)return 'A0.'+Number(m[1]);const v=String(name||'').match(/v(\d+)(?:_|$)/i);return v?'V'+v[1]:String(name||'').replace(/^run_/,'').slice(0,24);}
+function v4StepLabel(step){return Number.isFinite(step)?(step>=1000?(step/1000).toFixed(step%1000?1:0)+'k':String(step)):'—';}
+function v4MetricValue(row,metric){if(!row)return null;if(metric.id==='pa'&&row.pa_method!=='vlm_checklist')return null;const x=v4Number(row[metric.key]);return x!==null&&x>=0&&(metric.max==null||x<=metric.max)?x:null;}
+function v4MainRows(r){const out=new Map();for(const [idx,e] of (r?.eval_metrics||[]).entries()){if(e&&Number.isInteger(e.step)&&e.step>0&&e.is_swa!==true&&!/EMA010|PHEMA|SWA/i.test(String(e.name||'')))out.set(e.step,{row:e,idx});}return [...out.values()].sort((a,b)=>a.row.step-b.row.step);}
+function v4Spark(points,key,color){const all=(Array.isArray(points)?points:[]).map(o=>({s:v4Number(o.s),v:v4Number(o[key])})).filter(o=>o.s!==null&&o.v!==null).slice(-40);
+ if(all.length<2)return '<div class="v4-empty-plot">'+(all.length===1?'1 个日志点':'暂无连续日志')+'</div>';
+ let lo=Math.min(...all.map(o=>o.v)),hi=Math.max(...all.map(o=>o.v));if(hi===lo){const pad=Math.max(Math.abs(hi)*.035,1e-8);lo-=pad;hi+=pad;}
+ const minX=all[0].s,maxX=Math.max(all.at(-1).s,minX+1),W=236,H=47;
+ const xy=o=>[4+(o.s-minX)/(maxX-minX)*(W-8),4+(hi-o.v)/(hi-lo)*(H-8)];const p=all.map(xy);const d=p.map((v,i)=>(i?'L':'M')+v.map(x=>x.toFixed(2)).join(',')).join(' ');
+ const last=p.at(-1);return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="最近 ${all.length} 个真实日志点"><line x1="0" y1="${H-2}" x2="${W}" y2="${H-2}" stroke="#33475a" stroke-width="1"/><path d="${d} L${last[0]},${H-2} L${p[0][0]},${H-2} Z" fill="${color}" opacity=".08"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${last[0]}" cy="${last[1]}" r="3" stroke="#122337" stroke-width="1.4" fill="${color}"/></svg>`;
+}
+function v4Kpi(name,unit,value,digits,points,key,color,foot){return `<article class="v4-kpi"><div class="v4-kpi-head"><span>${name}</span><span class="v4-kpi-unit">最新日志</span></div><div class="v4-kpi-value">${v4Fmt(value,digits)}${unit?`<small>${unit}</small>`:''}</div><div class="v4-kpi-plot">${v4Spark(points,key,color)}</div><div class="v4-kpi-foot">${esc(foot)}</div></article>`;}
+function v4ObservedLabel(r){const live=Array.isArray(r.live_sample_manifest);if(!live)return r.status==='done'?['历史训练完成','']:['历史记录 · 未实时验证','is-stale'];
+ const phase=r.v4_phase||'stale',cp=r.v4_controller_phase,ct=r.v4_controller_ts||0;
+ if(phase!=='stopped'&&ct>0&&Date.now()/1000-ct<150){if(cp==='eval_log')return ['最近 GPU 评估日志','is-active'];if(cp==='node_ready'||cp==='archive_pending')return ['节点归档 / 评测待确认','is-active'];}
+ if(phase==='recent_training')return ['近期训练日志已更新','is-active'];if(phase==='stopped')return ['训练控制器确认停止',''];if(phase==='complete')return ['训练状态记录完成',''];return ['等待后续训练日志','is-stale'];}
+function v4StatusLabel(r){if(Array.isArray(r.live_sample_manifest)){const p=r.v4_phase;if(p==='recent_training')return '日志更新';if(p==='stopped')return '已停止';if(p==='complete')return '已完成';return '等待日志';}return statusLabel(r['status']);}
+function v4InitNav(){if(V4_NAV_READY)return;V4_NAV_READY=true;const main=document.getElementById('mainScroll');if(!main)return;let ticking=false;const update=()=>{ticking=false;let active='v4Overview';for(const id of ['v4Overview','v4LossCard','evalCard','previewCard','v4RecordCard']){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=95)active=id;}document.querySelectorAll('.v4-nav button').forEach(b=>b.classList.toggle('active',b.dataset.target===active));};main.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});update();}
+function v4RenderOverview(r){const host=document.getElementById('v4Overview');if(!host||!r)return;document.body.classList.add('v4-ready');v4InitNav();
+ const n=v4Number(r.step)||0,max=v4Number(r.max_steps)||0,pct=max?Math.min(100,Math.max(0,n/max*100)):0;
+ const live=Array.isArray(r.live_sample_manifest);const sampleSteps=new Set((r.live_sample_manifest||[]).map(x=>x.step)),reviewSteps=new Set((r.eval_metrics||[]).filter(x=>x.visual_review_verified===true&&x.pa_method==='vlm_checklist').map(x=>x.step));
+ const lastSample=Math.max(0,...sampleSteps),lastReview=Math.max(0,...reviewSteps);const [status,cls]=v4ObservedLabel(r);
+ const interval=max>0?Math.max(1000,Math.ceil(max/12000)*1000):1000;const slots=max?Array.from({length:Math.ceil(max/interval)},(_,i)=>Math.min(max,(i+1)*interval)):[];
+ const milestones=slots.map(s=>{const k=reviewSteps.has(s)?'reviewed':sampleSteps.has(s)?'archived':s<=n?'logged':'';const label=k==='reviewed'?'正式视觉评测已验证':k==='archived'?'真实采样归档已验证':k==='logged'?'已记录训练步数':'尚无训练日志';return `<div class="v4-milestone ${k}" title="${v4StepLabel(s)} · ${label}"><b></b><span>${v4StepLabel(s)}</span></div>`;}).join('');
+ const samples=live?sampleSteps.size:(r.samples||[]).length;const reviews=live?reviewSteps.size:v4MainRows(r).length;
+ const archiveTitle=live?'采样归档':'历史采样记录';const reviewTitle=live?'正式视觉评测':'历史评测节点';
+ const archiveNote=live?(lastSample?`最新 ${v4StepLabel(lastSample)} · E/G SHA 已校验`:'等待真实归档'):'静态历史记录';
+ const reviewNote=live?(lastReview?`最新 ${v4StepLabel(lastReview)} · 视觉项已核验`:'等待逐项审核'):'历史评测，PA 初筛不算正式命中';
+ const ts=r.updated_ts?liveTs(r.updated_ts):'暂无';const observed=r.v4_controller_phase||'';
+ const phaseNotes={train_log:'训练步进日志',eval_log:'GPU 评估日志',node_ready:'自动评估已完成，等待归档 / 视觉核验',archive_pending:'E / G 传输，服务器归档待核验',provider_boot:'实例启动记录（非训练证明）',stopped:'实际停止确认',none:''};
+ const lossPoints=r.loss_history||[],perf=r.training_history||[];const lossLast=v4Number(r.loss),speed=v4Number(r.sps),vram=v4Number(r.vram_gb),lr=v4Number(r.lr);
+ const lastLoss=lossPoints.slice(-20).filter(x=>v4Number(x.l)!==null);const delta=lastLoss.length>=2?lastLoss.at(-1).l-lastLoss[0].l:null;
+ const perfCount=k=>perf.filter(x=>v4Number(x[k])!==null).length;const speedNote=perfCount('speed')>=2?`${Math.min(40,perfCount('speed'))} 个真实速度点`:'仅末次速度；未记录连续采样';
+ const eta=live&&r.v4_phase==='recent_training'&&speed>0&&max>n?`按末次训练速度，剩余约 ${Math.ceil((max-n)/speed/60)} 分钟（不含评估 / 归档）`:'';
+ const detail=r.stage?.detail||'';const wasOpen=host.querySelector('details')?.open===true;
+ host.innerHTML=`<section class="v4-hero"><div><div class="v4-kicker">TRAINING OVERVIEW · ${esc(v4RunLabel(r.name))}</div><div class="v4-hero-title"><div class="v4-hero-step">${n.toLocaleString('zh-CN')}<em>/ ${max?max.toLocaleString('zh-CN'):'—'} 步</em></div><div class="v4-hero-pct">${pct.toFixed(1)}%</div></div><div class="v4-hero-progress" role="progressbar" aria-label="训练进度" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%"></span></div><div class="v4-milestones" style="--milestones:${Math.max(1,slots.length)}">${milestones}</div><div class="v4-legend"><span><i class="v4-dot" style="background:#376778"></i>训练有记录</span>${live?'<span><i class="v4-dot" style="background:#57c8b8"></i>3D 已归档</span><span><i class="v4-dot" style="background:#77eed0"></i>正式评测</span>':''}<span><i class="v4-dot" style="background:#1d2a3e;border:1px solid #3c4e67"></i>待完成</span></div></div><div class="v4-hero-right"><div><div class="v4-phase ${cls}"><span class="v4-phase-dot"></span>${status}</div><div class="v4-hero-note">${esc(phaseNotes[observed]||'状态来自日志 / 归档，非直接 GPU 连接探测')}<br>最后记录 ${esc(ts)}</div></div><div class="v4-facts"><div class="v4-fact"><div class="v4-fact-label">${archiveTitle}</div><b>${samples}${live?`<small>/ ${slots.length} 节点</small>`:''}</b><div class="v4-fact-sub">${archiveNote}</div></div><div class="v4-fact"><div class="v4-fact-label">${reviewTitle}</div><b>${reviews}${live?`<small>/ ${slots.length} 节点</small>`:''}</b><div class="v4-fact-sub">${reviewNote}</div></div></div>${eta?`<div class="v4-hero-foot">${eta}</div>`:'<div class="v4-hero-foot">训练步数、归档与视觉评测是独立进度。</div>'}${detail?`<details class="v4-details-mini"${wasOpen?' open':''}><summary>查看实际阶段证据与状态备注</summary><p>${esc(detail)}</p></details>`:''}</div></section><div class="v4-kpi-grid">${v4Kpi('训练 Loss','',lossLast,5,lossPoints,'l',V4_CUR,delta===null?'暂无可比较的 Loss 记录':`最近 ${lastLoss.length} 点 Δ ${delta>=0?'+':''}${delta.toFixed(4)} · 原始日志`)}${v4Kpi('训练速度','it/s',speed,2,perf,'speed','#a9a2ff',speedNote)}${v4Kpi('日志显存','GB',vram,2,perf,'vram','#79aef0',perfCount('vram')>=2?'日志显存记录 · 非当前 GPU 探测':'仅末次显存记录')}${v4Kpi('学习率','',lr,6,perf,'lr','#f0bd7e',perfCount('lr')>=2?'真实 LR 日志轨迹':'末次记录；无连续曲线')}</div>`;
+}
+function v4MetricTrend(metric,cur,ref,selectedStep){
+ const cv=cur.map(x=>({s:x.row.step,v:v4MetricValue(x.row,metric)})),rv=ref.map(x=>({s:x.row.step,v:v4MetricValue(x.row,metric)}));
+ const valid=[...cv,...rv].filter(o=>o.v!==null);if(!valid.length)return '<div class="v4-empty-plot" style="height:88px">没有已验证同项数值</div>';
+ const hi=metric.max==null?Math.max(1e-6,...valid.map(x=>x.v))*1.12:metric.max,lo=0;
+ // Each card has independent units. Fixed percentage/score axes retain context;
+ // low-rate cleanliness uses observed range (with actual labels) to remain legible.
+ const maxY=metric.id==='clean'?Math.min(100,Math.max(0.5,...valid.map(x=>x.v))*1.15):hi;
+ const minX=Math.min(...valid.map(x=>x.s)),maxX=Math.max(minX+1000,...valid.map(x=>x.s));const W=270,H=105,L=34,R=10,T=8,B=20;
+ const x=s=>L+(s-minX)/(maxX-minX)*(W-L-R),y=v=>T+(maxY-v)/(maxY-lo)*(H-T-B);let markup='';
+ for(let i=0;i<3;i++){const value=maxY*(2-i)/2,yy=y(value);markup+=`<line x1="${L}" x2="${W-R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#38506a" stroke-opacity=".55" stroke-width=".8" stroke-dasharray="3 3"/><text x="${L-4}" y="${(yy+3).toFixed(1)}" fill="#88a0b7" font-size="9" text-anchor="end">${value>=10?value.toFixed(0):value.toFixed(value<1?2:1)}</text>`;}
+ const labels=[minX,Math.round((minX+maxX)/2000)*1000,maxX].filter((s,i,a)=>i===0||s!==a[i-1]);for(const s of labels){markup+=`<text x="${x(s).toFixed(1)}" y="${H-4}" fill="#88a0b7" font-size="9" text-anchor="middle">${v4StepLabel(s)}</text>`;}
+ const line=(points,color,dashed)=>{let d='',open=false,circles='';for(const o of points){if(o.v===null){open=false;continue;}const xx=x(o.s),yy=y(o.v);d+=(open?' L':' M')+xx.toFixed(1)+','+yy.toFixed(1);open=true;const selected=o.s===selectedStep;circles+=`<circle cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${selected?3.6:2.1}" fill="${color}" stroke="#142437" stroke-width="1"><title>${v4StepLabel(o.s)} · ${v4Fmt(o.v,metric.digits,metric.unit)}</title></circle>`;}return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${dashed?1.65:2.2}" stroke-linecap="round" stroke-linejoin="round" ${dashed?'stroke-dasharray="4 3"':''}/>`+circles;};
+ markup+=line(rv,V4_REF,true)+line(cv,V4_CUR,false);return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${metric.title} · 独立实际量纲 · ${valid.length} 个实际节点">${markup}</svg>`;
+}
+function v4Delta(metric,current,previous){if(current===null||previous===null)return '<span class="v4-delta">暂无前点</span>';const val=current-previous;if(Math.abs(val)<1e-10)return '<span class="v4-delta">持平</span>';let cls='',word='';if(metric.direction!=='neutral'){const good=metric.direction==='lower'?val<0:val>0;cls=good?'good':'bad';word=good?'改善 ':'回退 ';}return `<span class="v4-delta ${cls}">${word}${val>0?'+':''}${val.toFixed(metric.digits)}${metric.unit==='%'?' pp':''}</span>`;}
+function v4CompareRow(label,value,metric,scale,color){const text=value===null?'—':v4Fmt(value,metric.digits,metric.unit);return `<div class="v4-bar-row"><div class="v4-bar-title" title="${escAttr(label)}">${esc(label)}</div><div class="v4-bar-track">${value===null?'':`<span style="width:${Math.max(0,Math.min(100,value/scale*100)).toFixed(2)}%;background:${color}"></span>`}</div><div class="${value===null?'v4-bar-null':'v4-bar-value'}">${text}</div></div>`;}
+function v4Reference(cur,candidates){const remembered=V4_REFERENCE_BY_RUN.get(cur.name);if(remembered&&candidates.some(x=>x.name===remembered))return candidates.find(x=>x.name===remembered);const selected=candidates.find(x=>compareSet.has(x.name));if(selected)return selected;const v=Number(String(cur.name).match(/^a(\d+)_/)?.[1]);const nearest=candidates.filter(x=>Number(String(x.name).match(/^a(\d+)_/)?.[1])<v).sort((a,b)=>Number(String(b.name).match(/^a(\d+)_/)?.[1])-Number(String(a.name).match(/^a(\d+)_/)?.[1]))[0];return nearest||candidates[0]||null;}
+function v4RenderEval(){const host=document.getElementById('v4EvalViz');if(!host||!DATA)return;const run=DATA.runs.find(r=>r.name===selectedRun);if(!run)return;const cur=v4MainRows(run);const candidates=DATA.runs.filter(r=>r.name!==run.name&&v4MainRows(r).length>0);const reference=v4Reference(run,candidates),ref=v4MainRows(reference);const selected=cur.find(x=>x.idx===selEvalIdx[run.name])||cur.at(-1);const e=selected?.row||null,step=e?.step||0;const prior=cur.filter(x=>x.row.step<step).at(-1)?.row||null;
+ const baseline=ref.find(x=>x.row.step===step)?.row||(ref.length&&step?ref.reduce((best,x)=>Math.abs(x.row.step-step)<Math.abs(best.row.step-step)?x:best,ref[0]).row:null);
+ const options=cur.map(x=>`<option value="${x.idx}" ${x===selected?'selected':''}>${v4StepLabel(x.row.step)} · EMA 主线</option>`).join('');
+ const refs=candidates.map(x=>`<option value="${escAttr(x.name)}" ${reference?.name===x.name?'selected':''}>${esc(v4RunLabel(x.name)+' · '+shortRunName(x.name))}</option>`).join('');
+ const controls=`<div class="v4-eval-head"><div><div class="v4-eval-heading">评测趋势与版本对比</div><div class="v4-eval-sub">每项指标独立量纲；绿色实线为当前主 EMA，紫色虚线为参考版本。参考优先取相同步数，缺失不补零。</div></div><div class="v4-eval-control"><label for="v4NodeFocus">评测节点</label><select id="v4NodeFocus" class="v4-select" ${cur.length?'':'disabled'}>${options||'<option>等待真实评测</option>'}</select><label for="v4RefFocus">参考模型</label><select id="v4RefFocus" class="v4-select" ${candidates.length?'':'disabled'}>${refs||'<option>暂无参考模型</option>'}</select></div></div>`;
+ if(!cur.length){host.innerHTML=controls+'<div class="v4-eval-empty">当前训练节点尚无通过归档与视觉审核的正式评测记录。<br>真实指标就绪后会自动显示，不用初筛分数填充。</div>';return;}
+ const cards=V4_METRICS.map((metric,i)=>{const v=v4MetricValue(e,metric),prev=v4MetricValue(prior,metric),rv=v4MetricValue(baseline,metric);const max=metric.id==='clean'?Math.min(100,Math.max(.1,v||0,rv||0)*1.2):metric.max||Math.max(1e-8,v||0,rv||0)*1.08;const baseLabel=reference&&baseline?v4RunLabel(reference.name)+' '+v4StepLabel(baseline.step):'暂无参考';const currentLabel=v4RunLabel(run.name)+' '+v4StepLabel(step);const same=baseline&&baseline.step===step;const note=rv!==null&&v!==null?`${same?'同一步数':'不同步数，仅供参考'} · 横条 0–${v4Fmt(max,metric.id==='clean'?2:metric.max?0:metric.digits,metric.unit)}`:rv===null?'参考缺少同项有效记录；不作优劣判断':'当前尚无正式值';return `<article class="v4-metric-card"><div><div class="v4-metric-title"><span><span class="v4-metric-num">0${i+1}</span>${metric.title}</span><span class="v4-metric-direction">${metric.directionText}</span></div><div class="v4-metric-value">${v4Fmt(v,metric.digits)}${metric.unit?`<small>${metric.unit}</small>`:''}${v4Delta(metric,v,prev)}</div><div class="v4-metric-sub">${esc(metric.sub(e))}</div>${metric.id==='pa'?`<div class="v4-p40-status"><b>P40 · 40 题</b>${v4Number(e?.prompts40_fidelity_avg)!==null?`历史独立语义 ${v4Fmt(e.prompts40_fidelity_avg,2,'/10')}${v4Number(e?.prompts40_plausibility_issues)!==null?' · 异常 '+v4Fmt(e.prompts40_plausibility_issues,0):''}`:'待正式逐题视觉评分；不计入 PA-12'}</div>`:''}</div><div class="v4-metric-chart">${v4MetricTrend(metric,cur,ref,step)}</div><div><div class="v4-compare-bars">${v4CompareRow(currentLabel,v,metric,max,V4_CUR)}${v4CompareRow(baseLabel,rv,metric,max,V4_REF)}</div><div class="v4-metric-foot" style="margin-top:7px">${esc(note)}</div></div></article>`;}).join('');
+ host.innerHTML=controls+`<div class="v4-eval-legend"><span><i class="v4-legend-line" style="background:${V4_CUR}"></i>${esc(v4RunLabel(run.name))} · ${cur.length} 个节点</span>${reference?`<span><i class="v4-legend-line" style="background:${V4_REF}"></i>${esc(v4RunLabel(reference.name))} · ${ref.length} 个参考节点</span>`:''}<span>Δ 对比本模型前一实际节点；局部切换不设单调方向。</span></div><div class="v4-eval-grid">${cards}</div>`;
+ document.getElementById('v4NodeFocus').onchange=ev=>setEvalStepIdx(run.name,ev.target.value);
+ document.getElementById('v4RefFocus').onchange=ev=>{V4_REFERENCE_BY_RUN.set(run.name,ev.target.value);v4RenderEval();};
+}
+function v4Jump(id,button){const el=document.getElementById(id);if(el){el.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});document.querySelectorAll('.v4-nav button').forEach(b=>b.classList.toggle('active',b===button));}}
+// Keep the original historical comparison table and every existing selector.
+const V4_ORIGINAL_RENDER_EVAL=renderEvalTable;
+renderEvalTable=function(){V4_ORIGINAL_RENDER_EVAL();v4RenderEval();};
 
 
 /* Init */
