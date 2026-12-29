@@ -2132,10 +2132,10 @@ function renderSelector(){
     }).join('');
 
   // Arch filter tabs
-  const archCounts = { all: eligible.length, manual: 0, auto: 0, flash: 0 };
+  const archCounts = { all: eligible.length, manual: 0, auto: 0, flash: 0, flashlite: 0 };
   eligible.forEach(r => { archCounts[runArch(r)]++; });
   document.getElementById('selectorArchTabs').innerHTML = [
-    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
+    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flashlite', 'FlashLite A-FL']
   ].map(([k, lbl]) => `<span class="pill-tab ${selectorArch===k?'on':''}" onclick="setSelectorArch('${k}')">${lbl}<span class="cnt">${archCounts[k]}</span></span>`).join('');
 
   // Status filter tabs
@@ -2186,10 +2186,10 @@ function renderSidebar(){
     : `<div class="gpu-head"><span style="color:var(--muted)">○ 4090 未连接</span></div>
        <div class="sub">${esc(g.error || '离线查看本地与云盘归档运行')}</div>`;
 
-  const archCounts = { all: DATA.runs.length, manual: 0, auto: 0, flash: 0 };
+  const archCounts = { all: DATA.runs.length, manual: 0, auto: 0, flash: 0, flashlite: 0 };
   DATA.runs.forEach(r => { archCounts[runArch(r)]++; });
   document.getElementById('sidebarArchTabs').innerHTML = [
-    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F'], ['flash', 'Flash A-F']
+    ['all', '全部架构'], ['manual', '手动 V 系列'], ['auto', '自主 A0.x'], ['flash', 'Flash A-F'], ['flashlite', 'FlashLite A-FL']
   ].map(([k, lbl]) => `<span class="pill-tab ${sidebarArch===k?'on':''}" onclick="setSidebarArch('${k}')">${lbl}<span class="cnt">${archCounts[k]}</span></span>`).join('');
 
   const counts = { all: DATA.runs.length, live: 0, done: 0, archived: 0 };
@@ -3229,7 +3229,7 @@ async function reloadData(manual){
       LIVE_DATA=updated;
     }
     lastRefreshTs=Date.now();
-    if(first && !LIVE_INITIAL_SELECTION) selectedRun=LIVE_DATA.name;
+    if(first && !LIVE_INITIAL_SELECTION && selectedRun!=='A-FL02_FlashLite_CPU3000_20261229') selectedRun=LIVE_DATA.name;
     const nextSignature=JSON.stringify(LIVE_DATA);
     const actualPhase=(LIVE_DATA.phase==='recent_training' && Date.now()/1000-LIVE_DATA.source_ts>150?'stale':LIVE_DATA.phase)+'/'+(LIVE_DATA.recovery.phase==='cardless_progress' && Date.now()/1000-LIVE_DATA.recovery.observed_ts>150?'cardless_stale':LIVE_DATA.recovery.phase);
     if(nextSignature!==LIVE_SIGNATURE || actualPhase!==LIVE_RENDER_PHASE || manual){
@@ -3636,7 +3636,7 @@ function mobTrends(r){
  return '<section class="mob-card"><h2>Loss 趋势 · '+esc(mobLabel(r))+'</h2>'+mobChart(points,'Loss','#ffc069',3)+'<p class="mob-note">仅本段真实日志采样点，不拼接原段或补值。</p></section><section class="mob-card"><h2>评测趋势 · 实际节点</h2><h3>P105 美学</h3>'+mobChart(evals.map(x=>({s:x.step,v:x.aesthetic_avg})),'P105','#75d9cd',2)+'<h3>Mixed-20 美学</h3>'+mobChart(evals.map(x=>({s:x.step,v:x.mixed20_avg})),'Mixed20','#82aaff',2)+'<h3>PA-12 严格命中率 %</h3>'+mobChart((r.flash_visual_reviews||[]).map(x=>({s:x.step,v:x.strict_pa_percent})),'PA strict','#f4a8c7',1)+'<h3>P40 严格视觉</h3>'+mobChart((r.flash_visual_reviews||[]).map(x=>({s:x.step,v:x.p40_visual_avg})),'P40','#ffc069',2)+'</section>';
 }
 function mobHistory(){
- const rows=mobRuns().filter(r=>MOBILE_FILTER==='all'||(MOBILE_FILTER==='flash'?isFlash(r):!isFlash(r)&&runArch(r)===MOBILE_FILTER)),filters=[['flash','Flash A-F'],['auto','自主 A'],['manual','V系列'],['all','全部']];
+ const rows=mobRuns().filter(r=>MOBILE_FILTER==='all'||(MOBILE_FILTER==='flash'?isFlash(r):!isFlash(r)&&runArch(r)===MOBILE_FILTER)),filters=[['flashlite','FlashLite A-FL'],['flash','Flash A-F'],['auto','自主 A'],['manual','V系列'],['all','全部']];
  return '<section class="mob-card"><h2>运行历史</h2><div class="mob-segment">'+filters.map(([k,l])=>mobUnstyledButton(l,"mobFilter('"+k+"')",'','mob-pill '+(MOBILE_FILTER===k?'on':''))).join('')+'</div><div class="mob-runlist">'+rows.map(r=>'<button type="button" class="mob-runitem" data-run="'+esc(r.name)+'" onclick="mobPick(this.dataset.run);mobTab(\'home\')"><span><b>'+esc(mobLabel(r))+'</b><small>'+esc(mobStatus(r))+'</small></span><span><b>'+r.step+'/'+r.max_steps+'</b><small>'+mobNum(r.loss,4)+'</small></span></button>').join('')+'</div></section>';
 }
 function mobileRender(force){
@@ -3657,6 +3657,9 @@ window.addEventListener('resize',()=>{if(document.body.classList.contains('mobil
 if(MOBILE_ENABLED()){document.body.classList.add('mobile-dashboard-mode');mobileRender(true);}
 
 
+</script>
+<script src="flashlite-dashboard.js"></script>
+<script>
 /* Init */
 applyPixelated();
 syncChartButtons();
