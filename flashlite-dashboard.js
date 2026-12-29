@@ -50,7 +50,7 @@ async function flPoll(){
   if((flBackoff.get(cfg.name)||0)>Date.now())return;
   const prior=flSnapshots.get(cfg.name);
   try{const src=await getLiveJson(FL_RAW+cfg.path+'?t='+Math.floor(Date.now()/5000)),snap=flRead(src,cfg),sig=JSON.stringify(src);
-   if(prior&&(snap.ts<prior.ts||snap.history.at(-1).s<prior.history.at(-1).s||(prior.phase==='stopped'&&snap.phase!=='stopped')))return;
+   if(prior&&(snap.ts<prior.ts||snap.history.at(-1).s<prior.history.at(-1).s||snap.history.length<prior.history.length||snap.evs.length<prior.evs.length||snap.images.length<prior.images.length||(prior.phase==='stopped'&&snap.phase!=='stopped')||prior.cps.some(c=>!snap.cps.some(n=>n.step===c.step&&n.sha256===c.sha256&&(c.durability!=='both_verified'||n.durability==='both_verified')))))return;
    if(sig!==flSig.get(cfg.name)||flFresh.get(cfg.name)!==flStatus(snap)){flSnapshots.set(cfg.name,snap);flSig.set(cfg.name,sig);flFresh.set(cfg.name,flStatus(snap));changed=true;}
   }catch(e){if(!prior)flBackoff.set(cfg.name,Date.now()+60000);if(prior&&flFresh.get(cfg.name)!==flStatus(prior)){flFresh.set(cfg.name,flStatus(prior));changed=true;}}
  }));if(changed){MOBILE_LAST_KEY='';if(DATA)renderAll();}}finally{flBusy=false;}
