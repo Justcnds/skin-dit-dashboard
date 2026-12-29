@@ -1,6 +1,6 @@
 /* FlashLite CPU run overlay. Public metrics only. Does not write to or replace the Flash/A22 feed. */
 const FL_RUNS=Object.freeze({'A-FL02':{name:'A-FL02_FlashLite_CPU3000_20261229',path:'flashlite-status.json',cf:true},'A-FL03':{name:'A-FL03_FlashLite_CPU3000_20261229',path:'flashlite-afl03-status.json',cf:false}}), FL_STEPS=[500,1000,1500,2000,2500,3000];
-const FL_RAW='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/';
+const FL_RAW='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/refs/heads/dashboard-live/';
 const flConfig=n=>Object.entries(FL_RUNS).find(([,v])=>v.name===n)||null;
 const isFL=r=>!!flConfig(r?.name)&&r.arch_group==='flashlite';
 const flLabel=n=>flConfig(n)?.[0]||n;
