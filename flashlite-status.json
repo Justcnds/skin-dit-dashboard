@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "family": "FlashLite",
+  "name": "A-FL02_FlashLite_CPU3000_20261229",
+  "params": 1590146,
+  "train": 4096,
+  "validation": 512,
+  "effective_batch": 16,
+  "hardware": "CPU",
+  "threads": 2,
+  "dtype": "BF16",
+  "max_steps": 3000,
+  "evaluation_steps": [
+    500,
+    1000,
+    1500,
+    2000,
+    2500,
+    3000
+  ],
+  "source_time": "2026-12-29T16:29+08:00",
+  "time_precision": "minute",
+  "phase": "training",
+  "history": [
+    {
+      "step": 1,
+      "loss": 6.8586,
+      "step_seconds": 2.6336,
+      "rss_gib": 1.35,
+      "warmup": true
+    }
+  ],
+  "checkpoints": [],
+  "evaluations": []
+}
