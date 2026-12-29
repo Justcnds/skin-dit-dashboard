@@ -18,18 +18,40 @@
     2500,
     3000
   ],
-  "source_time": "2026-12-29T16:29+08:00",
-  "time_precision": "minute",
+  "source_time": "2026-12-29T16:32:45+08:00",
+  "time_precision": "second",
   "phase": "training",
   "history": [
     {
       "step": 1,
-      "loss": 6.8586,
-      "step_seconds": 2.6336,
-      "rss_gib": 1.35,
+      "loss": 6.8585973,
+      "step_seconds": 2.633615584,
+      "rss_gib": 1.346763671875,
       "warmup": true
+    },
+    {
+      "step": 2,
+      "loss": 3.10962296,
+      "step_seconds": 2.18417648
+    },
+    {
+      "step": 70,
+      "loss": 1.618818998336792,
+      "step_seconds": 1.034765973,
+      "rss_gib": 1.4919921875
+    },
+    {
+      "step": 100,
+      "loss": 1.10363293,
+      "step_seconds": 1.355982276
     }
   ],
-  "checkpoints": [],
+  "checkpoints": [
+    {
+      "step": 100,
+      "sha256": "c77b3bb5b1b660cbbeaf66005621f6df9b75a0c4ecc8de81e004f85a169da0a0",
+      "durability": "library_verified"
+    }
+  ],
   "evaluations": []
 }
