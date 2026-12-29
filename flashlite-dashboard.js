@@ -19,7 +19,7 @@ function flRead(p,cfg){
 function flStatus(s){const fresh=Date.now()-s.ts<6*60*1000&&s.ts<=Date.now()+60000;
  return s.phase==='finished'?'训练步数已完成':s.phase==='stopped'?(s.pause?'训练已暂停':'训练已停止'):!fresh?'等待新日志':s.phase==='evaluating'?'评测中':'训练中';}
 function flMake(s){
- const h=s.history,last=h.at(-1),label=flStatus(s),detail='云端 CPU · 2 线程 BF16 · 4,096 训练 / 512 验证 · 有效批量 16 · '+(s.cf?'原反事实训练':'无反事实独立新训练')+' · 网页每 5 秒查询；源端按真实日志快照更新，不估算中间步数。';
+ const h=s.history,last=h.at(-1),label=flStatus(s),detail='云端 CPU · 2 线程 BF16 · 4,096 训练 / 512 验证 · 有效批量 16 · '+(s.cf?'原反事实训练':'无反事实独立新训练 · 每步16个普通原始皮肤、0合成CF/背面、0SSCF')+' · 网页每 5 秒查询；源端按真实日志快照更新，不估算中间步数。';
  const aux=s.evs.filter(e=>flFinite(e.p40_visual_avg)||e.visual_review_verified).map(e=>({step:e.step,p40_visual_avg:e.p40_visual_avg??null,strict_pa_percent:e.pa_overall_pct??null,strict_pa_passed:e.pa_passed??null}));
  return {name:s.name,arch_group:'flashlite',arch_label:'FlashLite A-FL',source:'FlashLite 云端 CPU',status:label==='训练步数已完成'?'done':label==='训练中'||label==='评测中'?'live':'archived',step:last.s,max_steps:3000,loss:last.l,params:'1.59M',lr:null,sps:last.seconds&&!last.warm?1/last.seconds:null,vram_gb:null,loss_history:h.map(x=>({s:x.s,l:x.l})),training_history:h.filter(x=>x.seconds).map(x=>({s:x.s,sps:1/x.seconds})),eval_metrics:s.evs,p40_metrics:[],flash_visual_reviews:aux,ckpts:s.cps.map(x=>'step '+x.step+' · '+x.durability+' · SHA256 '+x.sha256),samples:[],card_steps:[],prompts40_steps:[],tail_lines:h.slice(-80).map(x=>'step '+x.s+'/3000 · loss '+x.l+(x.seconds?' · '+x.seconds.toFixed(3)+' s/步':'')+(x.warm?'（预热）':'')),badges:['1,590,146 参数','64×64 RGBA','卷积 U-Net + 低分辨率 Transformer','UV 接缝图','无 VAE',s.cf?'旧版反事实数据':'无反事实样本/损失'],updated_ts:s.ts/1000,extra_metrics:{},stage:{kind:'live_telemetry',title:label,detail,pct:last.s/30},fl:s};
 }
@@ -33,6 +33,7 @@ const flOldAll=renderAll;renderAll=function(){flMerge();return flOldAll();};
 const flOldSidebar=renderSidebar;renderSidebar=function(){flOldSidebar();const r=DATA?.runs?.find(x=>x.name===selectedRun);if(!isFL(r))return;document.getElementById('gpuBox').innerHTML='<div class="gpu-head">云端 CPU · 2 线程 BF16</div><div class="sub">不使用本机 GPU；进度来自已发布的训练日志。</div>';};
 const flOldOverview=v4RenderOverview;v4RenderOverview=function(r){if(!isFL(r))return flOldOverview(r);document.body.classList.add('v4-ready');v4InitNav();document.getElementById('v4Overview').innerHTML=flSummary(r);};
 const flOldPreview=renderPreview;renderPreview=function(){const r=DATA?.runs?.find(x=>x.name===selectedRun);if(!isFL(r))return flOldPreview();flOldPreview();const g=document.getElementById('cardsGrid'),s=document.getElementById('sheetWrap'),c=document.getElementById('comparePanel');g.style.display='block';s.style.display='none';c.style.display='none';g.innerHTML=flGallery(r);document.getElementById('previewTitle').textContent='FlashLite · 正式采样';};
+const flOldMobSelect=mobSelect;mobSelect=function(){const chosen=DATA?.runs?.find(x=>x.name===MOBILE_NAME);if(chosen)return chosen;return DATA?.runs?.find(x=>isFL(x)&&x.status==='live')||flOldMobSelect();};
 const flOldMob=mobProgress;mobProgress=r=>isFL(r)?flSummary(r):flOldMob(r);
 const flOldSamples=mobSamples;mobSamples=r=>isFL(r)?flGallery(r):flOldSamples(r);
 const flOldLabel=v4StatusLabel;v4StatusLabel=r=>isFL(r)?flStatus(r.fl):flOldLabel(r);
