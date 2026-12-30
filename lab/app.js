@@ -9,15 +9,27 @@ const seriesColors=['#72e6ba','#88b9ff','#f1c57e','#dca6ef'];
 let history=[],live={},map=new Map(),gallery={},family=cats.includes(q.get('family'))?q.get('family'):'全部',selected=q.get('id')||'',picked=q.get('run')||'',comparison='',refreshing=false,lastGood='';
 const runEl=r=>r.code+' · '+r.device+(r.family==='Flash'?' · '+r.id.split('-').slice(-1)[0]:'');
 const fNum=x=>Number.isFinite(x)?x.toLocaleString('zh-CN'):'—';
+// Preserve the existing public Flagship + Flash live stream without copying its prompts, logs or images.
+const oldAlias = {"54cc749e091c": "flash-1", "ac9cbf16f558": "flash-2", "e5f9cd9bb908": "flash-3", "5ea63b521be3": "flash-4", "99fdb9546f19": "flash-5", "3478d2353d2d": "flash-6"};
+let upstream={},upstreamAt=0;
+async function shortId(v){const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));return [...digest].slice(0,6).map(n=>n.toString(16).padStart(2,'0')).join('');}
+const bounded=(v,max)=>Number.isFinite(v)&&v>=0&&v<=max?v:null;
+function shortNodes(list){const arr=[];for(const m of Array.isArray(list)?list:[]){const s=m?.step,p=bounded(m?.aesthetic_avg,10),x=bounded(m?.mixed20_avg,10);if(!Number.isInteger(s)||s<=0||s>1e7||(p==null&&x==null))continue;arr.push({s,v:m.is_swa?'swa':/ema/i.test(m.name||'')?'ema':'legacy',p,m:x,h:null,protocol:'legacy',images:null});}return arr;}
+async function refreshOld(){if(Date.now()-upstreamAt<120000)return;upstreamAt=Date.now();try{const u=(await get(rawBase+'dashboard-live/live-status.json?v='+Math.floor(Date.now()/120000),11000)).obj;const source=[[u,false],...(Array.isArray(u.flash_runs)?u.flash_runs.slice(0,200).map(r=>[r,true]):[])],out={};
+ for(const[r,flash]of source){const m=(flash?/^af(\d{1,3})_[A-Za-z0-9_-]+$/:/^a(\d{2,3})_[A-Za-z0-9_-]+$/).exec(String(r?.name||''));if(!m||!Number.isInteger(r.step)||r.step<0||!Number.isInteger(r.max_steps)||r.max_steps<r.step)continue;
+ const sh=await shortId(r.name),id=flash?(oldAlias[sh]||'flash-x'+sh):'flag-'+m[1];out[id]={id,code:(flash?'A-F':'A0.')+m[1].padStart(2,'0'),family:flash?'Flash':'Flagship',device:flash?'历史本机':'历史云端',status:({stopped:'已结束',complete:'已完成',done:'已完成',training:'训练中',scoring:'评测中'}[r.phase]||'快照'),step:r.step,target:r.max_steps,nodes:shortNodes(r.eval_metrics)};
+ }upstream=out;combine();
+ }catch(_){/* Keep the already-verified snapshot if the original public source is unavailable. */}}
+
 function changeURL(){const u=new URL(location.href);u.searchParams.set('family',family);if(selected)u.searchParams.set('id',selected);u.searchParams.delete('run');window.history.replaceState(null,'',u)}
 function safe(o){if(!o||o.schema!==1||!Array.isArray(o.runs))throw Error('索引格式错误');return o.runs.filter(r=>r&&typeof r.id==='string'&&/^[a-z0-9-]{2,40}$/.test(r.id)&&cats.includes(r.family)&&Array.isArray(r.nodes));}
 function combine(){
- map=new Map(history.map(r=>[key(r),r]));for(const r of Object.values(live)){const old=map.get(r.id);if(!old||old.code!==r.code||old.family!==r.family)continue;
+ map=new Map(history.map(r=>[key(r),r]));for(const r of [...Object.values(upstream),...Object.values(live)]){const old=map.get(r.id);if(!old){if(upstream[r.id])map.set(r.id,r);continue;}if(old.code!==r.code||old.family!==r.family)continue;
   const nodes=new Map(old.nodes.map(n=>[n.s+':'+n.v,n]));for(const x of r.nodes)nodes.set(x.s+':'+x.v,x);
   const newer=(r.step||0)>=(old.step||0);map.set(r.id,{...(newer?r:old),nodes:[...nodes.values()].sort(byStep)});}
  const a=[...map.values()];$('tRuns').textContent=fNum(a.length);$('tVersions').textContent=fNum(new Set(a.filter(r=>r.family==='FlashLite').map(r=>r.code)).size);
  $('tNodes').textContent=fNum(a.reduce((s,r)=>s+r.nodes.length,0));
- if(!selected||!map.has(selected)){const exact=picked&&a.find(r=>r.code.toLowerCase()===picked.toLowerCase()&&(!q.get('device')||r.device===q.get('device'))); selected=exact?.id||a.find(r=>r.status==='训练中')?.id||a[0]?.id||'';}
+ if(!selected||!map.has(selected)){const exact=picked&&a.find(r=>r.code.toLowerCase()===picked.toLowerCase()&&(!q.get('device')||r.device===q.get('device'))); const scoped=a.filter(r=>family==='全部'||r.family===family);selected=exact?.id||scoped.find(r=>r.status==='训练中')?.id||scoped[0]?.id||'';}
  renderList(false);detail(false);
 }
 function rank(r){const order={'训练中':0,'评测中':1,'等待重试':2,'已完成':3,'等待云端':4,'排队':5,'已结束':6,'快照':7,'历史记录':8,'仅短测':9};return order[r.status]??8}
@@ -49,6 +61,6 @@ function detail(reset=true){const r=map.get(selected);if(!r)return;$('selName').
 async function get(url,timeout){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:controller.signal,referrerPolicy:'no-referrer'});if(!r.ok)throw Error(r.status);return{obj:await r.json(),at:r.headers.get('last-modified')};}finally{clearTimeout(timer);}}
 async function refresh(){if(refreshing)return;refreshing=true;$('refresh').disabled=true;
  try{if(!history.length){const b=await get('./history.json',10000);history=safe(b.obj);combine();$('fresh').textContent='历史已载入';get('./existing-gallery.json',8000).then(x=>{gallery=x.obj;detail(false)}).catch(()=>{});}
- const at=new Date();const fetched=await get(feed+'?v='+Math.floor(at.getTime()/30000),8500);for(const r of safe(fetched.obj))live[r.id]=r;combine();lastGood=at.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});$('fresh').textContent='已检查 '+lastGood;
+ refreshOld();const at=new Date();const fetched=await get(feed+'?v='+Math.floor(at.getTime()/30000),8500);for(const r of safe(fetched.obj))live[r.id]=r;combine();lastGood=at.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});$('fresh').textContent='已检查 '+lastGood;
  }catch(err){$('fresh').textContent=history.length?(lastGood?'保留 '+lastGood+' 的数据':'已载入历史，实时源暂未连接'):'未能载入，点刷新重试';}finally{refreshing=false;$('refresh').disabled=false;}}
 $('refresh').onclick=refresh;$('q').oninput=()=>{renderList();detail();};$('state').onchange=()=>{renderList();detail();};$('compare').onchange=e=>{comparison=e.target.value;detail(false)};$('weight').onchange=()=>detail(false);refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
