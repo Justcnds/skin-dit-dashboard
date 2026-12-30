@@ -5,7 +5,9 @@ const fmt=(n,p=3)=>Number.isFinite(n)?n.toFixed(p):'—', best=(r,k)=>{const a=r
 const weight=v=>({ema:'EMA',ema_mid:'EMA Mid',phema_075:'PhEMA .075',phema_085:'PhEMA .085'}[v]||v);
 let db,run,chosen,detail,tab='mixed',revealed='',view='card',page='list',query='',order='id',filter='all',focusKey='',scrollY0=0,sampleQuery='',modalIndex=0;
 const sets={mixed:'Mixed20',p105:'P105',pa:'PA-12',cfg1:'P40 · CFG 1.0',cfg25:'P40 · CFG 2.5'};
-const label=s=>`<span class="tag ${/中|完成/.test(s)?'live':s==='待重试'?'hot':''}">${esc(s)}</span>`;
+const isActive=r=>!!(r&&r.active===true&&Number.isFinite(r.active_at)&&Date.now()/1000-r.active_at<180&&Date.now()/1000-r.active_at>=-60&&['训练中','评测中'].includes(r.status));
+const shownState=r=>!isActive(r)&&['训练中','评测中'].includes(r.status)?(r.status==='评测中'?'评测快照':'训练快照'):r.status;
+const label=r=>`<span class="tag ${isActive(r)||r.status==='完成'?'live':r.status==='待重试'?'hot':''}">${esc(shownState(r))}</span>`;
 const btn=(text,act,sel=false)=>`<button data-act="${act}" class="${sel?'on ':''}chip">${esc(text)}</button>`;
 function link(r,t){return `<a href="#${r.code}">${esc(t)}</a>`}
 function loadJS(path){const s=document.createElement('script');s.src=path;s.onload=()=>s.remove();s.onerror=()=>{s.remove();$('stamp').textContent='数据未更新，请检查本地看板服务'};document.head.append(s)}
@@ -64,11 +66,11 @@ function home(){
  updateHome()
 }
 function updateHome(){
- const all=db.runs.filter(r=>r.status!=='历史'),r=all.find(r=>r.device==='RTX 4060'&&r.status.endsWith('中'))||all.find(r=>r.status.endsWith('中'))||all.find(r=>r.status==='云端待分配')||all.find(r=>r.status==='排队')||all.at(-1);
+ const all=db.runs.filter(r=>r.status!=='历史'),r=all.find(r=>r.device==='RTX 4060'&&isActive(r))||all.find(isActive)||all.filter(r=>r.steps>0&&r.status!=='完成').sort((a,b)=>(b.active_at||0)-(a.active_at||0)||b.number-a.number)[0]||all.find(r=>r.status==='云端待分配')||all.find(r=>r.status==='排队')||all.at(-1);
  const scored=all.filter(x=>x.nodes.length),top=scored.slice().sort((a,b)=>best(b,'p')-best(a,'p'))[0];
  const n=all.reduce((a,r)=>a+r.nodes.length,0),complete=all.filter(r=>r.status==='完成').length,eligible=all.flatMap(r=>r.nodes).filter(x=>Math.max(x.p,x.m)>=6).length;
- $('hero').innerHTML=`<div class="hero"><section class="panel"><div class="bar"><span>${label(r.status)}　${link(r,r.code)}</span><small>${esc(r.device||"RTX 4060")}　/　串行</small></div><h1>${esc(r.title)}</h1>
- <progress max="1" value="${r.status==='评测中'?r.nodes.length/(r.eval_count||13):r.steps/(r.target_steps||5000)}"></progress><div class="bar"><span>${r.inference_only?'':r.verified_steps?'训练完成 ':'训练 '}${steps(r)} 步　·　评分 ${r.nodes.length} / ${r.eval_count||13}</span>${link(r,'查看本组 →')}</div>${telemetry(r)}</section>
+ $('hero').innerHTML=`<div class="hero"><section class="panel"><div class="bar"><span>${label(r)}　${link(r,r.code)}</span><small>${esc(r.device||"RTX 4060")}${all.some(x=>x.code!==r.code&&isActive(x))?'　/　并行':''}</small></div><h1>${esc(r.title)}</h1>
+ <progress max="1" value="${r.status==='评测中'?r.nodes.length/(r.eval_count||13):r.steps/(r.target_steps||5000)}"></progress><div class="bar"><span>${r.inference_only?'':r.verified_steps?'训练完成 ':'训练 '}${steps(r)} 步　·　评分 ${r.nodes.length} / ${r.eval_count||13}</span>${link(r,'查看本组 →')}</div>${telemetry(r)}${all.filter(x=>x.code!==r.code&&isActive(x)).map(x=>`<p class="sub">并行 · ${link(x,x.code)}　${label(x)}　${x.steps.toLocaleString()} / ${x.target_steps?.toLocaleString()} 步</p>`).join('')}${all.filter(x=>x.code!==r.code&&!isActive(x)&&x.device==='Colab GPU'&&x.steps>0&&x.status!=='完成').map(x=>`<p class="sub">云端最近确认 · ${link(x,x.code)}　${esc(shownState(x))}　${x.steps.toLocaleString()} 步</p>`).join('')}</section>
  <section class="panel"><div class="bar"><small>当前最高 P105 均分</small>${top?link(top,top.code+' ↗'):''}</div>
  <h1 class="mint">${top?fmt(best(top,'p')):'—'}</h1><p>${esc(top?.title)}　·　${top?.nodes.find(n=>n.p===best(top,'p'))?.step} 步</p>
  <div class="bar"><small>已编号至 ${all.at(-1).code}</small><button class="link" data-act="matrix">查看多档对照 →</button></div></section></div>
@@ -94,7 +96,7 @@ function listing(){
  return `<div style="min-width:126px;padding:6px 10px;background:#19232f;border-radius:8px"><b>${value}</b>　${x.code?link(x,x.code):'候选'}<small>${x.ref?'基线 · ':''}${scores||x.status||'待排期'}</small></div>`}).join('')}</div></td></tr>`}).join('')}</tbody></table></div>`;return}
  let rows=db.runs.filter(r=>search(r.code+r.title+r.key)&&({all:true,scored:r.nodes.length,new:r.number>=34,wait:['排队','云端待分配'].includes(r.status),past:r.status==='历史'}[filter]));
  if(order==='new')rows.reverse();else if(order!=='id')rows.sort((a,b)=>(best(b,order)??-1)-(best(a,order)??-1));
- const body=rows.map(r=>`<tr data-code="${r.code}" class="${r.status.endsWith('中')?'active':''}"><td>${link(r,r.code)}${r.inference_only?'<small>仅采样</small>':r.category?'<small>'+esc(r.category)+'</small>':r.number?'<small>参数扩展</small>':''}</td><td>${esc(r.title)}</td><td>${label(r.status)}</td><td>${r.inference_only?'复用 '+(r.source_code||'FL16'):r.steps.toLocaleString()}</td><td>${r.nodes.length} / ${r.status==='历史'?r.nodes.length:(r.eval_count||13)}${r.status==='评测中'&&r.scoring_step?'<small>第 '+r.scoring_step.toLocaleString()+' 步权重</small>':''}</td><td class="mint">${fmt(best(r,'p'))}</td><td class="blue">${fmt(best(r,'m'))}</td><td>${window.scaleData?.by?.[r.code]?.server_verified?'云端已核验':r.backup?'已回读':r.backup===null?'历史':'—'}</td><td>${link(r,r.nodes.length?'评分与采样 →':'实验详情 →')}</td></tr>`).join('');
+ const body=rows.map(r=>`<tr data-code="${r.code}" class="${isActive(r)?'active':''}"><td>${link(r,r.code)}${r.inference_only?'<small>仅采样</small>':r.category?'<small>'+esc(r.category)+'</small>':r.number?'<small>参数扩展</small>':''}</td><td>${esc(r.title)}</td><td>${label(r)}</td><td>${r.inference_only?'复用 '+(r.source_code||'FL16'):r.steps.toLocaleString()}</td><td>${r.nodes.length} / ${r.status==='历史'?r.nodes.length:(r.eval_count||13)}${r.status==='评测中'&&r.scoring_step?'<small>第 '+r.scoring_step.toLocaleString()+' 步权重</small>':''}</td><td class="mint">${fmt(best(r,'p'))}</td><td class="blue">${fmt(best(r,'m'))}</td><td>${window.scaleData?.by?.[r.code]?.server_verified?'云端已核验':r.backup?'已回读':r.backup===null?'历史':'—'}</td><td>${link(r,r.nodes.length?'评分与采样 →':'实验详情 →')}</td></tr>`).join('');
  target.innerHTML=`<p class="sub">点进实验，按步数查看评分和采样。最高均分按两套提示词分别统计，顶部进度不含历史对照。</p><div class="scroll"><table><thead><tr><th>编号</th><th>单项改动</th><th>状态</th><th>已训练步数</th><th>评测进度</th><th>P105 ↑</th><th>Mixed20 ↑</th><th>备份</th><th>详情</th></tr></thead><tbody>${body}</tbody></table>${body?'':'<div class="empty">未找到匹配实验</div>'}</div>`;
 }
 
@@ -108,7 +110,7 @@ function graph(){
 function showRun(){
  let ctrl=db.runs.find(r=>r.key===run.control||r.code==='A-'+run.control);
  let top=`<div class="bar"><button data-act="back">← 全部实验</button><select id="switch" aria-label="切换实验">${db.runs.map(r=>`<option value="${r.code}" ${run===r?'selected':''}>${r.code} · ${esc(r.title)}</option>`).join('')}</select></div>
- <div class="tools">${label(run.status)}　${run.code}　<span id="runStep">${steps(run)}</span> 步　${ctrl?'对照 '+link(ctrl,ctrl.code):''}<h1>${esc(run.title)}</h1>${run.description?'<p class="sub">'+esc(run.description)+'</p>':''}</div>`;
+ <div class="tools">${label(run)}　${run.code}　<span id="runStep">${steps(run)}</span> 步　${ctrl?'对照 '+link(ctrl,ctrl.code):''}<h1>${esc(run.title)}</h1>${run.description?'<p class="sub">'+esc(run.description)+'</p>':''}</div>`;
  top+='<div id="measure">'+telemetry(run)+'</div>';
  if(run.target_steps===10000){
   const a=run.nodes.find(x=>x.step===5000&&x.variant==='ema'),b=run.nodes.find(x=>x.step===10000&&x.variant==='ema');
@@ -253,7 +255,7 @@ function mergeScores(a,b){
 }
 function mergeCatalog(a,b){
  const r=new Map((a?.records||[]).map(x=>[x.id,x]));
- for(const x of b?.records||[]){const old=r.get(x.id)||{},n=new Map((old.node_stats||[]).map(v=>[v.s+':'+v.v,v]));for(const v of x.node_stats||[])n.set(v.s+':'+v.v,v);r.set(x.id,{...old,...x,node_stats:[...n.values()]})}
+ for(const x of b?.records||[]){const old=r.get(x.id)||{},n=new Map((old.node_stats||[]).map(v=>[v.s+':'+v.v,v]));for(const v of x.node_stats||[])n.set(v.s+':'+v.v,v);const v={...old,...x,node_stats:[...n.values()]};if((old.activity_checked_at||0)>(x.activity_checked_at||0))for(const k of ['active','active_at','activity_checked_at'])v[k]=old[k];r.set(x.id,v)}
  return {schema:1,records:[...r.values()]}
 }
 async function readHead(){
@@ -312,7 +314,7 @@ function merged(data,feed,registry=liveCatalog){
    }
    if(r.id&&r.id!==row.id&&r.device!==device)continue; // never mix two different devices' results under one node ID
    if(d){
-    for(const k of ['title','category','description','key','base','control','number','parameters','width','rows','value','eval_count','target_steps','sample_steps','cfg_scale','periodic','inference_only','source_code'])if(d[k]!==undefined)r[k]=d[k];
+    for(const k of ['title','category','description','active','active_at','activity_checked_at','key','base','control','number','parameters','width','rows','value','eval_count','target_steps','sample_steps','cfg_scale','periodic','inference_only','source_code'])if(d[k]!==undefined)r[k]=d[k];
     if(d.key)fresh.extra=fresh.extra.filter(x=>x.key!==d.key);
     if(d.base&&Number.isFinite(d.value)&&!fresh.axes[d.base])fresh.axes[d.base]={title:d.base==='research_data'?'训练集规模（独立研究）':d.base==='research_capacity'?'参数量（独立研究）':d.base,points:[]};
    }
@@ -359,7 +361,7 @@ async function refresh(){
  }catch(e){if(!db)receive(merged(staticData,null));$('stamp').textContent='历史评分可用 · 实时同步暂未连接';}
  finally{pending=false}
 }
-const BUILD='202612301247';
+const BUILD='202612301251';
 async function checkBuild(){
  try{
   const suffix='?t='+Math.floor(Date.now()/30000);
@@ -378,7 +380,7 @@ async function init(){
  if(!location.hash&&fromOld)location.hash='A-FL'+fromOld[1]+(fromOld[2]==='cpu'&&fromOld[1]==='03'?'-CPU':'');
  else if(!location.hash&&/^A-FL\d{2,3}(?:-CPU)?$/.test(id))location.hash=id;
  try{
-   const result=await Promise.all(['data.json','scale.json','gallery-index.json'].map(path=>fetch('view/'+path+'?v=202612301247').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
+   const result=await Promise.all(['data.json','scale.json','gallery-index.json'].map(path=>fetch('view/'+path+'?v=202612301251').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
    [staticData,window.scaleData]=result;galleryIndex=result[2]?.assets||{};
    receive(merged(staticData,null));refreshGallery();refresh();checkBuild();setInterval(refresh,30000);setInterval(checkBuild,60000);
  }catch(e){$('stamp').textContent='读取失败，请刷新';$('app').textContent='暂时无法加载评分。'}
