@@ -116,7 +116,7 @@ function archiveBadge(x){return `<span class="tag ${arGood(x)?'live':x==='pendin
 function archiveMerge(a,b){
  const rows=new Map((a?.runs||[]).map(r=>[r.code,r]));
  for(const r of b?.runs||[]){
-  if(!/^A-FL\d{2,3}(?:-CPU)?$/.test(r.code))continue;
+  if(!/^A-FL\d{2,3}(?:-CPU|-R1)?$/.test(r.code))continue;
   const prev=rows.get(r.code)||{},nod=new Map((prev.nodes||[]).map(n=>[n.s,n]));
   for(const q of r.nodes||[]){
    const old=nod.get(q.s),n={...q};
@@ -222,7 +222,7 @@ function loadGallery(n){
  const rec=galleryIndex[key];
  if(!rec){galleryPending(n);return;}
  if(loadingGallery===key){galleryPending(n,'正在读取已核验的公开采样原图…');return}
- if(!/^A-FL\d{2,3}_\d{6}_(ema|ema_mid|phema_075|phema_085)$/.test(key)||!/^flashlite-samples-(01-40|41-80|81-up)$/.test(rec.tag)){galleryPending(n,'公开采样索引校验失败。');return}
+ if(!/^A-FL\d{2,3}(?:-R1)?_\d{6}_(ema|ema_mid|phema_075|phema_085)$/.test(key)||!/^flashlite-samples-(01-40|41-80|81-up)$/.test(rec.tag)){galleryPending(n,'公开采样索引校验失败。');return}
  loadingGallery=key;galleryPending(n,'正在读取本节点的 192 组真实采样（首次打开需下载一次，后续浏览由缓存完成）…');
  const s=document.createElement('script');s.async=true;s.src='https://github.com/Justcnds/skin-dit-dashboard/releases/download/'+rec.tag+'/'+key+'.js';
  s.onload=()=>{s.remove();if(loadingGallery===key)loadingGallery=''};
@@ -241,7 +241,7 @@ async function refreshGallery(){
  if(r.ok){const v=await r.json();if(v.schema===1&&v.assets)galleryIndex={...galleryIndex,...v.assets}}
  }catch(e){}
  const live=Object.keys(galleryIndex).length;
- const progress=$('galleryProgress');if(progress)progress.textContent='公开采样 '+live.toLocaleString()+' / '+(db?.runs.flatMap(x=>x.nodes).filter(n=>/^A-FL\d{2,3}_\d{6}_/.test(n.key)).length||'—').toLocaleString();
+ const progress=$('galleryProgress');if(progress)progress.textContent='公开采样 '+live.toLocaleString()+' / '+(db?.runs.flatMap(x=>x.nodes).filter(n=>/^A-FL\d{2,3}(?:-R1)?_\d{6}_/.test(n.key)).length||'—').toLocaleString();
  if(chosen&&galleryIndex[chosen.key]&&galleryLoadedKey!==chosen.key&&loadingGallery!==chosen.key)loadGallery(chosen);
 }
 function showSamples(d){
@@ -337,7 +337,7 @@ async function readHead(){
   if(res.ok){const j=await res.json(),sha=j.object?.sha;if(/^[a-f0-9]{40}$/.test(sha)){try{localStorage.setItem('flashlitePublicHead',JSON.stringify({at:Date.now(),sha}))}catch{}return sha}}
  }catch{}return null
 }
-const statusMap={'已完成':'完成','已结束':'已停止','历史记录':'历史','已归档':'已归档','等待云端':'云端待分配','计划未启动':'准备中','等待重试':'待重试','排队':'云端待分配','快照':'训练快照','评测中':'评测中','训练中':'训练中','其他':'训练快照'};
+const statusMap={'用户停止':'用户停止','已完成':'完成','已结束':'已停止','历史记录':'历史','已归档':'已归档','等待云端':'云端待分配','计划未启动':'准备中','等待重试':'待重试','排队':'云端待分配','快照':'训练快照','评测中':'评测中','训练中':'训练中','其他':'训练快照'};
 function localizedMeta(d){
  const no=Number(d.code?.match(/^A-FL(\d+)/)?.[1]||0);
  if(no<93||d.category&&/[\u3400-\u9fff]/.test(d.title||''))return d;
@@ -361,9 +361,9 @@ function localizedMeta(d){
 }
 function merged(data,feed,registry=liveCatalog){
  let fresh=structuredClone(data);fresh.runs=fresh.runs.map(localizedMeta);
- const by=new Map(fresh.runs.map(r=>[r.code,r])),meta=new Map((registry?.records||[]).filter(x=>/^fl\d{2,3}-(gpu|colab)$/.test(x.id)).map(x=>[x.id,localizedMeta(x)]));
+ const by=new Map(fresh.runs.map(r=>[r.code,r])),meta=new Map((registry?.records||[]).filter(x=>/^fl\d{2,3}-(gpu|colab)(?:-r1)?$/.test(x.id)).map(x=>[x.id,localizedMeta(x)]));
  // Registration is itself verified by the public relay. Never hide a brand-new run while its score feed is still cached.
- for(const d of meta.values())if(/^A-FL\d{2,3}$/.test(d.code)&&!by.has(d.code)){
+ for(const d of meta.values())if(/^A-FL\d{2,3}(?:-R1)?$/.test(d.code)&&!by.has(d.code)){
   const device=d.device==='本机 GPU'?'RTX 4060':d.device;
   const item={...d,code:d.code,id:d.id,title:d.title||d.code,device,steps:0,status:'等待实时同步',nodes:[],periodic:true};
   by.set(item.code,item);fresh.runs.push(item);
@@ -372,12 +372,12 @@ function merged(data,feed,registry=liveCatalog){
  }
 
  for(const row of feed?.runs||[]){
-   if(row.family!=='FlashLite'||!/^fl\d{2,3}-(gpu|colab)$/.test(row.id)||!/^A-FL\d{2,3}$/.test(row.code)||Number(row.code.slice(4))!==Number(row.id.match(/^fl(\d+)/)[1]))continue;
+   if(row.family!=='FlashLite'||!/^fl\d{2,3}-(gpu|colab)(?:-r1)?$/.test(row.id)||!/^A-FL\d{2,3}(?:-R1)?$/.test(row.code)||Number(row.code.match(/^A-FL(\d+)/)?.[1])!==Number(row.id.match(/^fl(\d+)/)[1]))continue;
    const d=meta.get(row.id), device=row.device==='本机 GPU'?'RTX 4060':row.device;
    let r=by.get(row.code);
    if(!r){
       // A newly registered real run appears immediately, even before any scoring nodes.
-      r={code:row.code,id:row.id,title:d?.title||row.code+' · '+device,number:Number(row.code.slice(4)),status:'排队',steps:0,target_steps:row.target||0,nodes:[],periodic:true,device};
+      r={code:row.code,id:row.id,title:d?.title||row.code+' · '+device,number:Number(row.code.match(/^A-FL(\d+)/)?.[1]),status:'排队',steps:0,target_steps:row.target||0,nodes:[],periodic:true,device};
       by.set(row.code,r);fresh.runs.push(r);
    }
    if(r.id&&r.id!==row.id&&r.device!==device)continue; // never mix two different devices' results under one node ID
@@ -431,7 +431,7 @@ async function refresh(){
  }catch(e){if(!db)receive(merged(staticData,null));$('stamp').textContent='历史评分可用 · 实时同步暂未连接';}
  finally{pending=false}
 }
-const BUILD='202612301629';
+const BUILD='202612301850';
 async function checkBuild(){
  try{
   const suffix='?t='+Math.floor(Date.now()/30000);
@@ -448,9 +448,9 @@ async function checkBuild(){
 async function init(){
  let params=new URLSearchParams(location.search),id=params.get('run')||''; const fromOld= /^fl(\d+)-(gpu|cpu|probe|colab)$/.exec(id);
  if(!location.hash&&fromOld)location.hash='A-FL'+fromOld[1]+(fromOld[2]==='cpu'&&fromOld[1]==='03'?'-CPU':'');
- else if(!location.hash&&/^A-FL\d{2,3}(?:-CPU)?$/.test(id))location.hash=id;
+ else if(!location.hash&&/^A-FL\d{2,3}(?:-CPU|-R1)?$/.test(id))location.hash=id;
  try{
-   const result=await Promise.all(['data.json','scale.json','gallery-index.json','archive-status.json'].map(path=>fetch('view/'+path+'?v=202612301629').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
+   const result=await Promise.all(['data.json','scale.json','gallery-index.json','archive-status.json'].map(path=>fetch('view/'+path+'?v=202612301850').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
    [staticData,window.scaleData]=result;galleryIndex=result[2]?.assets||{};archiveData=result[3]?.schema===1?result[3]:{schema:1,runs:[]};
    receive(merged(staticData,null));refreshGallery();refresh();checkBuild();setInterval(refresh,30000);setInterval(checkBuild,60000);
  }catch(e){$('stamp').textContent='读取失败，请刷新';$('app').textContent='暂时无法加载评分。'}
