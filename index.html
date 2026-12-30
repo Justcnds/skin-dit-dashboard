@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><!-- unified-skin-entry-v1 --><script>
-(()=>{const p=new URLSearchParams(location.search),r=p.get('run')||'',n=/^A-FL(\d{2,3})$/i.exec(r);
+<head><!-- flashlite-portal-entry --><script>
+(()=>{const p=new URLSearchParams(location.search),r=p.get('run')||'',n=/^A-FL(\d{2,3})$/i.exec(r),hash=location.hash;
 if(p.get('legacy')==='1')return;
-if((!r&&!p.get('record')&&!location.hash)||p.get('unified')==='1'||(n&&Number(n[1])>=4)){
- const to=new URL('./lab/',location.href);to.search=location.search;location.replace(to.href);
+if((!r&&!p.get('record')&&!hash)||p.get('unified')==='1'||(n&&Number(n[1])>=4)||(!r&&/^#A-FL\d{2,3}/.test(hash))){
+ const to=new URL('./lab/',location.href);to.search=location.search;to.hash=hash;location.replace(to.href);
 }})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3678,5 +3678,5 @@ initChartEvents();
 reloadData(false);
 setInterval(() => { if (autoRefresh) reloadData(false); }, 5000);
 </script>
-<script>(()=>{const add=()=>{if(document.getElementById('backToUnifiedLab'))return;const target=document.getElementById('sidebarSearch');const a=document.createElement('a');a.id='backToUnifiedLab';a.href='./lab/';a.textContent='返回统一训练看板';a.style.cssText='display:block;margin:6px 0 10px;color:#6ee7be;font-weight:650;font-size:13px';if(target)target.parentNode.insertBefore(a,target);else{document.body.prepend(a);}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();</script></body>
+<script>(()=>{const add=()=>{if(document.getElementById('backToUnifiedLab'))return;const target=document.getElementById('sidebarSearch');const a=document.createElement('a');a.id='backToUnifiedLab';a.href='./lab/';a.textContent='FlashLite 训练看板';a.style.cssText='display:block;margin:6px 0 10px;color:#6ee7be;font-weight:650;font-size:13px';if(target)target.parentNode.insertBefore(a,target);else{document.body.prepend(a);}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();</script></body>
 </html>
