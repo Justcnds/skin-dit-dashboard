@@ -317,7 +317,7 @@ function mergeScores(a,b){
   if(!old){r.set(row.id,row);continue}
   const n=new Map(old.nodes.map(x=>[x.s+':'+x.v,x]));
   for(const x of row.nodes){const k=x.s+':'+x.v;if(!n.has(k))n.set(k,x)}
-  const state=(old.step>row.step||old.status==='已完成')?old:row;
+  const state=(old.step>row.step||['已完成','已结束','用户停止','历史记录'].includes(old.status))?old:row;
   r.set(row.id,{...state,nodes:[...n.values()].sort((x,y)=>x.s-y.s||x.v.localeCompare(y.v))});
  }return {schema:1,runs:[...r.values()]}
 }
@@ -398,6 +398,9 @@ function merged(data,feed,registry=liveCatalog){
    if(row.step>=r.steps){r.steps=row.step;r.status=states[row.status]||r.status;}
    r.periodic=true;
  }
+ // A verified, separately stopped recovery row makes the predecessor permanently historical, even if an older CDN snapshot arrives.
+ const old89=by.get('A-FL89'),recovery89=by.get('A-FL89-R1');
+ if(old89&&recovery89?.status==='用户停止'&&recovery89.nodes.some(n=>n.step===8500)){old89.status='历史记录';old89.title='原运行历史 · 最后9500步';old89.category='历史分支';old89.active=false;old89.active_at=0;}
  fresh.runs.sort((a,b)=>Number(a.code.match(/A-FL(\d+)/)?.[1]||0)-Number(b.code.match(/A-FL(\d+)/)?.[1]||0)||a.code.localeCompare(b.code));
  fresh.stamp=feed?'已同步 · '+new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()):'历史快照 '+data.stamp;
  return fresh;
@@ -431,7 +434,7 @@ async function refresh(){
  }catch(e){if(!db)receive(merged(staticData,null));$('stamp').textContent='历史评分可用 · 实时同步暂未连接';}
  finally{pending=false}
 }
-const BUILD='202612301850';
+const BUILD='202612301853';
 async function checkBuild(){
  try{
   const suffix='?t='+Math.floor(Date.now()/30000);
@@ -450,7 +453,7 @@ async function init(){
  if(!location.hash&&fromOld)location.hash='A-FL'+fromOld[1]+(fromOld[2]==='cpu'&&fromOld[1]==='03'?'-CPU':'');
  else if(!location.hash&&/^A-FL\d{2,3}(?:-CPU|-R1)?$/.test(id))location.hash=id;
  try{
-   const result=await Promise.all(['data.json','scale.json','gallery-index.json','archive-status.json'].map(path=>fetch('view/'+path+'?v=202612301850').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
+   const result=await Promise.all(['data.json','scale.json','gallery-index.json','archive-status.json'].map(path=>fetch('view/'+path+'?v=202612301853').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
    [staticData,window.scaleData]=result;galleryIndex=result[2]?.assets||{};archiveData=result[3]?.schema===1?result[3]:{schema:1,runs:[]};
    receive(merged(staticData,null));refreshGallery();refresh();checkBuild();setInterval(refresh,30000);setInterval(checkBuild,60000);
  }catch(e){$('stamp').textContent='读取失败，请刷新';$('app').textContent='暂时无法加载评分。'}
