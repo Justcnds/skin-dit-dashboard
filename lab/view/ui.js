@@ -96,8 +96,8 @@ function listing(){
  return `<div style="min-width:126px;padding:6px 10px;background:#19232f;border-radius:8px"><b>${value}</b>　${x.code?link(x,x.code):'候选'}<small>${x.ref?'基线 · ':''}${scores||x.status||'待排期'}</small></div>`}).join('')}</div></td></tr>`}).join('')}</tbody></table></div>`;return}
  let rows=db.runs.filter(r=>search(r.code+r.title+r.key)&&({all:true,scored:r.nodes.length,new:r.number>=34,wait:['排队','云端待分配'].includes(r.status),past:r.status==='历史'}[filter]));
  if(order==='new')rows.reverse();else if(order!=='id')rows.sort((a,b)=>(best(b,order)??-1)-(best(a,order)??-1));
- const body=rows.map(r=>`<tr data-code="${r.code}" class="${isActive(r)?'active':''}"><td>${link(r,r.code)}${r.inference_only?'<small>仅采样</small>':r.category?'<small>'+esc(r.category)+'</small>':r.number?'<small>参数扩展</small>':''}</td><td>${esc(r.title)}</td><td>${label(r)}</td><td>${r.inference_only?'复用 '+(r.source_code||'FL16'):r.steps.toLocaleString()}</td><td>${r.nodes.length} / ${r.status==='历史'?r.nodes.length:(r.eval_count||13)}${r.status==='评测中'&&r.scoring_step?'<small>第 '+r.scoring_step.toLocaleString()+' 步权重</small>':''}</td><td class="mint">${fmt(best(r,'p'))}</td><td class="blue">${fmt(best(r,'m'))}</td><td>${window.scaleData?.by?.[r.code]?.server_verified?'云端已核验':r.backup?'已回读':r.backup===null?'历史':'—'}</td><td>${link(r,r.nodes.length?'评分与采样 →':'实验详情 →')}</td></tr>`).join('');
- target.innerHTML=`<p class="sub">点进实验，按步数查看评分和采样。最高均分按两套提示词分别统计，顶部进度不含历史对照。</p><div class="scroll"><table><thead><tr><th>编号</th><th>单项改动</th><th>状态</th><th>已训练步数</th><th>评测进度</th><th>P105 ↑</th><th>Mixed20 ↑</th><th>备份</th><th>详情</th></tr></thead><tbody>${body}</tbody></table>${body?'':'<div class="empty">未找到匹配实验</div>'}</div>`;
+ const body=rows.map(r=>`<tr data-code="${r.code}" class="${isActive(r)?'active':''}"><td>${link(r,r.code)}${r.inference_only?'<small>仅采样</small>':r.category?'<small>'+esc(r.category)+'</small>':r.number?'<small>参数扩展</small>':''}</td><td>${esc(r.title)}</td><td>${label(r)}</td><td>${r.inference_only?'复用 '+(r.source_code||'FL16'):r.steps.toLocaleString()}</td><td>${r.nodes.length} / ${r.status==='历史'?r.nodes.length:(r.eval_count||13)}${r.status==='评测中'&&r.scoring_step?'<small>第 '+r.scoring_step.toLocaleString()+' 步权重</small>':''}</td><td class="mint">${fmt(best(r,'p'))}</td><td class="blue">${fmt(best(r,'m'))}</td><td class="archiveSummary">${archiveRow(r)}</td><td>${link(r,r.nodes.length?'评分与采样 →':'实验详情 →')}</td></tr>`).join('');
+ target.innerHTML=`<p class="sub">点进实验，按步数查看评分和采样。最高均分按两套提示词分别统计，顶部进度不含历史对照。</p><div class="scroll"><table><thead><tr><th>编号</th><th>单项改动</th><th>状态</th><th>已训练步数</th><th>评测进度</th><th>P105 ↑</th><th>Mixed20 ↑</th><th>归档核验</th><th>详情</th></tr></thead><tbody>${body}</tbody></table>${body?'':'<div class="empty">未找到匹配实验</div>'}</div>`;
 }
 
 function graph(){
@@ -107,11 +107,79 @@ function graph(){
  ${a.filter(n=>max<=5000||n.step%1000===0).map(n=>`<text x="${xx(n.step)}" y="132" text-anchor="middle" fill="#a2b1c5" font-size="11">${n.step}</text>`).join('')}
  ${['p','m'].map((k,i)=>{let color=i?'#8db9ff':'#68e6bd';return `<polyline stroke="${color}" stroke-width="2.4" fill="none" points="${a.map(n=>xx(n.step)+','+yy(n[k])).join(' ')}"/>${a.map(n=>`<circle data-node="${n.key}" style="cursor:pointer" cx="${xx(n.step)}" cy="${yy(n[k])}" r="${chosen.step===n.step?5:3}" fill="${color}"><title>${n.step} 步 · ${fmt(n[k])}</title></circle>`).join('')}`}).join('')}</svg></div>`
 }
+let archiveData={schema:1,runs:[]};
+const archiveFeed='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/unified/archive-status.json';
+const archiveRank={future:0,unknown:0,pending:1,temporary:1,not_separate:1,reused:1,packed:2,verified:3,released:3};
+const archiveText={verified:'已核验',packed:'整包已核验',pending:'待归档',temporary:'仅临时，不长期归档',released:'临时已回收，不可续训',reused:'复用既有权重',not_separate:'旧版未独立保留',unknown:'未见核验证据',future:'尚未生成'};
+const arGood=x=>x==='verified'||x==='packed';
+function archiveBadge(x){return `<span class="tag ${arGood(x)?'live':x==='pending'?'hot':''}">${esc(archiveText[x]||'未见核验证据')}</span>`}
+function archiveMerge(a,b){
+ const rows=new Map((a?.runs||[]).map(r=>[r.code,r]));
+ for(const r of b?.runs||[]){
+  if(!/^A-FL\d{2,3}(?:-CPU)?$/.test(r.code))continue;
+  const prev=rows.get(r.code)||{},nod=new Map((prev.nodes||[]).map(n=>[n.s,n]));
+  for(const q of r.nodes||[]){
+   const old=nod.get(q.s),n={...q};
+   if(old){
+    for(const k of ['full','logs'])if((archiveRank[old[k]]||0)>(archiveRank[q[k]]||0)||k==='full'&&arGood(old[k])&&!arGood(q[k]))n[k]=old[k];
+    const v=new Map((old.variants||[]).map(t=>[t.v,t]));
+    for(const t of q.variants||[]){const p=v.get(t.v)||{},y={...t};for(const k of ['inference','sample'])if((archiveRank[p[k]]||0)>(archiveRank[t[k]]||0))y[k]=p[k];if(!y.precision)y.precision=p.precision;v.set(t.v,y)}
+    n.variants=[...v.values()]
+   }nod.set(q.s,n)
+  }
+  const historical=[...nod.values()].filter(n=>arGood(n.full)).map(n=>n.s);
+  rows.set(r.code,{...prev,...r,plan_confirmed:r.plan_confirmed||prev.plan_confirmed&&JSON.stringify(prev.full_plan)===JSON.stringify(r.full_plan),full_plan:[...new Set([...(r.full_plan||[]),...historical])].sort((a,b)=>a-b),nodes:[...nod.values()].sort((a,b)=>a.s-b.s)})
+ }return {schema:1,runs:[...rows.values()]}
+}
+function archiveOf(r){return archiveData.runs.find(x=>x.code===r.code)}
+function archiveCounts(r){
+ const a=archiveOf(r);if(!a)return null;
+ const nodes=a.nodes||[],full=nodes.filter(n=>arGood(n.full)).length,inf=nodes.flatMap(n=>n.variants||[]).filter(n=>arGood(n.inference)).length,sample=nodes.flatMap(n=>n.variants||[]).filter(n=>arGood(n.sample)).length;
+ const totalInf=(a.inference_plan||[]).reduce((sum,s)=>sum+((s===r.target_steps||r.target_steps===10000&&s===5000)?4:1),0);
+ return {a,full,inf,sample,totalInf}
+}
+function archiveRow(r){
+ const c=archiveCounts(r);if(!c)return '<small>未见归档证明</small>';
+ const {a,full,inf,sample,totalInf}=c;
+ if(a.mode==='historical')return '<small>历史 · 未见独立归档证明</small>';
+ const f=a.mode==='reused'?'完整：复用':'完整 '+full+'/'+a.full_plan.length;
+ return `<span class="${full?'mint':'mut'}">${f}</span><small>${a.inference_plan.length?'推理 '+inf+'/'+totalInf+' · ':''}评测 ${sample}/${a.score_variants}</small>`;
+}
+function archivePlan(r){
+ const c=archiveCounts(r);if(!c)return '<p class="mut sub">本组尚未读取独立归档证明。</p>';
+ const {a,full,inf,sample,totalInf}=c;
+ const mode={legacy:'旧策略：每500步保留完整可续训检查点',mixed:'混合策略：旧完整检查点保留，新阶段只每2500步长期归档',v2:'新策略：每2500步保留完整可续训检查点；每500步保留被评精确推理权重',planned_v2:'计划采用新策略；实际正式归档尚待对应证据',reused:'仅采样：复用来源权重，无新增完整可续训检查点',historical:'历史记录：归档证明不完整，未将评测等同归档'}[a.mode]||'归档规则待确认';
+ return `<section class="panel"><div class="bar"><h2>权重与归档</h2><small>${a.plan_confirmed?'规则已确认':'计划 / 证明待齐'}</small></div><p class="sub">${esc(mode)}</p>
+ <div class="row"><span class="tag ${full?'live':''}">完整续训　${full} / ${a.full_plan.length} 已核验</span>${a.inference_plan.length?`<span class="tag ${inf?'live':''}">精确推理　${inf} / ${totalInf} 组已核验</span>`:''}<span class="tag ${sample?'live':''}">评测采样　${sample} / ${a.score_variants} 组已核验</span></div>
+ <p class="sub">完整长期节点：${a.full_plan.length?a.full_plan.map(n=>n.toLocaleString('zh-CN')).join('、'):'—'}${a.inference_plan.length?'；独立推理节点 '+a.inference_plan.length+' 个':''}。正式评测仍为 ${a.score_nodes} 个步数节点、${a.score_variants} 组真实评分，每组 192 张。评分完成并不代表归档完成。</p></section>`;
+}
+function archiveNodeFields(r,n){
+ const a=archiveOf(r),step=a?.nodes?.find(q=>q.s===n.step),v=step?.variants?.find(x=>x.v===n.variant);
+ return {f:step?.full||(a?.mode==='reused'?'reused':'unknown'),i:v?.inference||'unknown',e:v?.sample||'unknown',l:step?.logs||'unknown',p:v?.precision};
+}
+function archiveNode(r,n){
+ const {f,i,e,l,p}=archiveNodeFields(r,n);
+ return `<div class="note"><b>本节点的存档类型</b>　完整续训检查点：${archiveBadge(f)}　独立精确推理权重：${archiveBadge(i)}${p?'（'+esc(p==='exact'?'原评测精度':p)+'）':''}　评测采样：${archiveBadge(e)}　训练日志：${archiveBadge(l)}<br><small>独立推理权重不含优化器，不能当作完整续训检查点；公共看板不提供私有权重或云盘下载地址。</small></div>`;
+}
+function paintArchive(){
+ if(!db)return;
+ if(run){
+  if($('archivePlan'))$('archivePlan').innerHTML=archivePlan(run);
+  if(chosen&&$('archiveNode'))$('archiveNode').innerHTML=archiveNode(run,chosen);
+  for(const row of document.querySelectorAll('tr[data-node]')){
+   const n=run.nodes.find(x=>x.key===row.dataset.node);if(!n)continue;const f=archiveNodeFields(run,n);
+   const cols=['archFull','archInference','archSample'],keys=['f','i','e'];
+   for(let i=0;i<cols.length;i++){const el=row.querySelector('.'+cols[i]);if(el)el.innerHTML=archiveBadge(f[keys[i]])}
+  }
+ }else if($('rows')&&page==='list'){
+  for(const row of document.querySelectorAll('tr[data-code]')){const r=db.runs.find(x=>x.code===row.dataset.code),el=row.querySelector('.archiveSummary');if(r&&el)el.innerHTML=archiveRow(r)}
+ }
+}
 function showRun(){
  let ctrl=db.runs.find(r=>r.key===run.control||r.code==='A-'+run.control);
  let top=`<div class="bar"><button data-act="back">← 全部实验</button><select id="switch" aria-label="切换实验">${db.runs.map(r=>`<option value="${r.code}" ${run===r?'selected':''}>${r.code} · ${esc(r.title)}</option>`).join('')}</select></div>
  <div class="tools">${label(run)}　${run.code}　<span id="runStep">${steps(run)}</span> 步　${ctrl?'对照 '+link(ctrl,ctrl.code):''}<h1>${esc(run.title)}</h1>${run.description?'<p class="sub">'+esc(run.description)+'</p>':''}</div>`;
- top+='<div id="measure">'+telemetry(run)+'</div>';
+ top+='<div id="measure">'+telemetry(run)+'</div>'+ '<div id="archivePlan" class="sub">'+archivePlan(run)+'</div>';
  if(run.target_steps===10000){
   const a=run.nodes.find(x=>x.step===5000&&x.variant==='ema'),b=run.nodes.find(x=>x.step===10000&&x.variant==='ema');
   const diff=k=>fmt(a?.[k])+' → '+fmt(b?.[k])+(a&&b?' ('+(b[k]>=a[k]?'+':'')+fmt(b[k]-a[k])+')':'');
@@ -125,13 +193,13 @@ function showRun(){
  }
  if(!chosen&&run.inference_only){$('app').innerHTML=top+'<p>等待调度，轮到本档时将自动生成样本并评分。</p>';return}
  if(!chosen){
- $('app').innerHTML=top+`<section class="panel"><p>${run.periodic?'每500步保存后立即评分并同步云端，当前尚无已完成评测节点。':'当前尚无已完成评测节点。'}</p><progress id="trainProgress" value="${run.steps}" max="${run.target_steps||5000}"></progress>每 500 步保存 · ${run.target_steps===10000?'20 个 EMA 节点 · 5000 和 10000 步各另测 3 种权重':'10 个 EMA 节点 · 末步另测 3 种权重'}</section>`;return}
+ $('app').innerHTML=top+`<section class="panel"><p>${run.periodic?'每500步进行正式评分并核验归档，当前尚无已完成评测节点。':'当前尚无已完成评测节点。'}</p><progress id="trainProgress" value="${run.steps}" max="${run.target_steps||5000}"></progress>每 500 步评测 · ${run.target_steps===10000?'20 个 EMA 节点 · 5000 和 10000 步各另测 3 种权重':'10 个 EMA 节点 · 末步另测 3 种权重'}</section>`;return}
  let n=chosen;
  $('app').innerHTML=top+`<div class="hero"><div class="panel"><div class="bar"><h2>评分趋势</h2><small>普通 EMA　<span class="mint">● P105</span>　<span class="blue">● Mixed20</span></small></div>${graph()}</div>
  <div class="panel"><div class="bar"><h2>选择采样节点</h2><small>${run.nodes.length} 组可用</small></div><div class="row tabs">${run.nodes.filter(x=>x.variant==='ema').map(x=>btn(x.step,'node:'+x.key,n.key===x.key)).join('')}</div><small>其他权重</small><div class="row tabs">${run.nodes.filter(x=>x.variant!=='ema').map(x=>btn((run.target_steps===10000?x.step+' · ':'')+weight(x.variant),'node:'+x.key,n.key===x.key)).join('')||'尚未完成'}</div></div></div>
  <div class="bar tools"><h2>${n.step} 步 · ${weight(n.variant)}</h2><button class="link" data-act="runCSV">本组评分 CSV ↓</button></div>
  ${stats([['P105 均分',fmt(n.p)],['Mixed20 均分',fmt(n.m)],['验证 MSE',fmt(n.x,5)],['跨面色差',fmt(n.cut,2)],['对称差',fmt(n.sym,4)],['HSV 区域检查',Number.isFinite(n.hsv)?fmt(n.hsv,1)+'%':'—']])}
- <details><summary style="cursor:pointer">查看全部节点分数 · 点击任意一行切换</summary><div class="scroll tabs"><table><thead><tr><th>步数</th><th>权重</th><th>P105</th><th>Mixed20</th><th>MSE</th><th>跨面色差</th><th>对称差</th><th>HSV</th></tr></thead><tbody>${run.nodes.map(x=>`<tr style="cursor:pointer" data-node="${x.key}" class="${n.key===x.key?'open':''}"><td>${x.step}</td><td>${weight(x.variant)}</td><td class="mint">${fmt(x.p)}</td><td class="blue">${fmt(x.m)}</td><td>${fmt(x.x,5)}</td><td>${fmt(x.cut,2)}</td><td>${fmt(x.sym,4)}</td><td>${Number.isFinite(x.hsv)?fmt(x.hsv,1)+'%':'—'}</td></tr>`).join('')}</tbody></table></div></details>
+ <div id="archiveNode">${archiveNode(run,n)}</div><details><summary style="cursor:pointer">查看全部节点分数及归档 · 点击任意一行切换</summary><div class="scroll tabs"><table><thead><tr><th>步数</th><th>权重</th><th>P105</th><th>Mixed20</th><th>MSE</th><th>跨面色差</th><th>对称差</th><th>HSV</th><th>完整续训</th><th>独立推理</th><th>评测归档</th></tr></thead><tbody>${run.nodes.map(x=>`<tr style="cursor:pointer" data-node="${x.key}" class="${n.key===x.key?'open':''}"><td>${x.step}</td><td>${weight(x.variant)}</td><td class="mint">${fmt(x.p)}</td><td class="blue">${fmt(x.m)}</td><td>${fmt(x.x,5)}</td><td>${fmt(x.cut,2)}</td><td>${fmt(x.sym,4)}</td><td>${Number.isFinite(x.hsv)?fmt(x.hsv,1)+'%':'—'}</td><td class="archFull">${archiveBadge(archiveNodeFields(run,x).f)}</td><td class="archInference">${archiveBadge(archiveNodeFields(run,x).i)}</td><td class="archSample">${archiveBadge(archiveNodeFields(run,x).e)}</td></tr>`).join('')}</tbody></table></div></details>
  <section id="samples" class="tools">正在读取提示词…</section>`;
  loadGallery(n)
 }
@@ -346,22 +414,24 @@ async function refresh(){
  try{
   const suffix='?flashlite='+Math.floor(Date.now()/30000);
   const get=async u=>{try{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(10000)});return r.ok?await r.json():null}catch{return null}};
-  const [branch,reg,sha]=await Promise.all([get(rawFeed+suffix),get(catalogFeed+suffix),readHead()]);
+  const [branch,reg,arc,sha]=await Promise.all([get(rawFeed+suffix),get(catalogFeed+suffix),get(archiveFeed+suffix),readHead()]);
+  if(arc?.schema===1&&Array.isArray(arc.runs))archiveData=archiveMerge(archiveData,arc);
   if(branch?.schema===1)liveScores=mergeScores(liveScores,branch);
   if(reg?.schema===1&&Array.isArray(reg.records))liveCatalog=mergeCatalog(liveCatalog,reg);
   if(sha&&sha!==pinnedRevision){
-    const [a,b]=await Promise.all([get(pinnedBase+sha+'/unified/status.json'),get(pinnedBase+sha+'/unified/catalog.json')]);
+    const [a,b,c]=await Promise.all([get(pinnedBase+sha+'/unified/status.json'),get(pinnedBase+sha+'/unified/catalog.json'),get(pinnedBase+sha+'/unified/archive-status.json')]);
+    if(c?.schema===1&&Array.isArray(c.runs))archiveData=archiveMerge(archiveData,c);
     if(a?.schema===1){liveScores=mergeScores(liveScores,a);pinnedRevision=sha}
     if(b?.schema===1&&Array.isArray(b.records))liveCatalog=mergeCatalog(liveCatalog,b);
   }
   const snapshots=liveCatalog.records.filter(r=>Number.isInteger(r.step)&&typeof r.status==='string'&&Array.isArray(r.summary_nodes)).map(r=>({id:r.id,code:r.code,family:'FlashLite',device:r.device,status:r.status,step:r.step,target:r.target_steps,nodes:r.summary_nodes}));
   if(snapshots.length)liveScores=mergeScores(liveScores,{schema:1,runs:snapshots});
   if(!liveScores.runs.length&&!liveCatalog.records.length)throw Error('feed');
-  receive(merged(staticData,liveScores,liveCatalog));refreshGallery();
+  receive(merged(staticData,liveScores,liveCatalog));paintArchive();refreshGallery();
  }catch(e){if(!db)receive(merged(staticData,null));$('stamp').textContent='历史评分可用 · 实时同步暂未连接';}
  finally{pending=false}
 }
-const BUILD='202612301251';
+const BUILD='202612301629';
 async function checkBuild(){
  try{
   const suffix='?t='+Math.floor(Date.now()/30000);
@@ -380,8 +450,8 @@ async function init(){
  if(!location.hash&&fromOld)location.hash='A-FL'+fromOld[1]+(fromOld[2]==='cpu'&&fromOld[1]==='03'?'-CPU':'');
  else if(!location.hash&&/^A-FL\d{2,3}(?:-CPU)?$/.test(id))location.hash=id;
  try{
-   const result=await Promise.all(['data.json','scale.json','gallery-index.json'].map(path=>fetch('view/'+path+'?v=202612301251').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
-   [staticData,window.scaleData]=result;galleryIndex=result[2]?.assets||{};
+   const result=await Promise.all(['data.json','scale.json','gallery-index.json','archive-status.json'].map(path=>fetch('view/'+path+'?v=202612301629').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
+   [staticData,window.scaleData]=result;galleryIndex=result[2]?.assets||{};archiveData=result[3]?.schema===1?result[3]:{schema:1,runs:[]};
    receive(merged(staticData,null));refreshGallery();refresh();checkBuild();setInterval(refresh,30000);setInterval(checkBuild,60000);
  }catch(e){$('stamp').textContent='读取失败，请刷新';$('app').textContent='暂时无法加载评分。'}
 }
