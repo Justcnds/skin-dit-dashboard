@@ -127,7 +127,7 @@ function showRun(){
  let n=chosen;
  $('app').innerHTML=top+`<div class="hero"><div class="panel"><div class="bar"><h2>评分趋势</h2><small>普通 EMA　<span class="mint">● P105</span>　<span class="blue">● Mixed20</span></small></div>${graph()}</div>
  <div class="panel"><div class="bar"><h2>选择采样节点</h2><small>${run.nodes.length} 组可用</small></div><div class="row tabs">${run.nodes.filter(x=>x.variant==='ema').map(x=>btn(x.step,'node:'+x.key,n.key===x.key)).join('')}</div><small>其他权重</small><div class="row tabs">${run.nodes.filter(x=>x.variant!=='ema').map(x=>btn((run.target_steps===10000?x.step+' · ':'')+weight(x.variant),'node:'+x.key,n.key===x.key)).join('')||'尚未完成'}</div></div></div>
- <div class="bar tools"><h2>${n.step} 步 · ${weight(n.variant)}</h2></div>
+ <div class="bar tools"><h2>${n.step} 步 · ${weight(n.variant)}</h2><button class="link" data-act="runCSV">本组评分 CSV ↓</button></div>
  ${stats([['P105 均分',fmt(n.p)],['Mixed20 均分',fmt(n.m)],['验证 MSE',fmt(n.x,5)],['跨面色差',fmt(n.cut,2)],['对称差',fmt(n.sym,4)],['HSV 区域检查',Number.isFinite(n.hsv)?fmt(n.hsv,1)+'%':'—']])}
  <details><summary style="cursor:pointer">查看全部节点分数 · 点击任意一行切换</summary><div class="scroll tabs"><table><thead><tr><th>步数</th><th>权重</th><th>P105</th><th>Mixed20</th><th>MSE</th><th>跨面色差</th><th>对称差</th><th>HSV</th></tr></thead><tbody>${run.nodes.map(x=>`<tr style="cursor:pointer" data-node="${x.key}" class="${n.key===x.key?'open':''}"><td>${x.step}</td><td>${weight(x.variant)}</td><td class="mint">${fmt(x.p)}</td><td class="blue">${fmt(x.m)}</td><td>${fmt(x.x,5)}</td><td>${fmt(x.cut,2)}</td><td>${fmt(x.sym,4)}</td><td>${Number.isFinite(x.hsv)?fmt(x.hsv,1)+'%':'—'}</td></tr>`).join('')}</tbody></table></div></details>
  <section id="samples" class="tools">正在读取提示词…</section>`;
@@ -223,6 +223,7 @@ document.onclick=async e=>{
  if(t.dataset.zoom!=null){zoom(+t.dataset.zoom);return}
  let [op,x]=(t.dataset.act||'node:'+t.dataset.node).split(':');
  if(op==='node'||op==='suite'){sampleQuery='';location.hash=[run.code,op==='node'?x:chosen.key,op==='suite'?x:tab].join('/')}
+ else if(op==='runCSV'){downloadCSV(run?.code)}
  else if(op==='retryGallery'){if(chosen){loadingGallery='';refreshGallery();loadGallery(chosen)}}
  else if(op==='view'){view=x;showSamples(detail)}
  else if(op==='reveal'){revealed=visible()?'hide':run.code;showSamples(detail)}
@@ -255,12 +256,12 @@ function merged(data,feed){
  fresh.stamp=feed?'已同步 · '+new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()):'历史快照 '+data.stamp;
  return fresh;
 }
-function downloadCSV(){
+function downloadCSV(code){
  if(!db)return;
  const rows=[['run','step','variant','P105','Mixed20','HSV','MSE','color','symmetry','protocol']];
- for(const r of db.runs)for(const n of r.nodes)rows.push([r.code,n.step,n.variant,n.p,n.m,n.hsv,n.x,n.cut,n.sym,n.protocol]);
+ for(const r of db.runs.filter(r=>!code||r.code===code))for(const n of r.nodes)rows.push([r.code,n.step,n.variant,n.p,n.m,n.hsv,n.x,n.cut,n.sym,n.protocol]);
  const csv=rows.map(row=>row.map(x=>x??'').join(',')).join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='flashlite-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download=code?code+'-scores.csv':'flashlite-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 async function refresh(){
  if(pending)return;pending=true;
