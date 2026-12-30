@@ -236,11 +236,50 @@ document.onclick=async e=>{
 let gallery={}, staticData, pending=false, liveRev=null;
 const rawFeed='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/unified/status.json';
 const catalogFeed='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/unified/catalog.json';
-let liveCatalog={schema:1,records:[]};
+let liveCatalog={schema:1,records:[]},liveScores={schema:1,runs:[]},pinnedRevision='';
+const publicHead='https://api.github.com/repos/Justcnds/skin-dit-dashboard/git/ref/heads/dashboard-live';
+const pinnedBase='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/';
+function mergeScores(a,b){
+ const r=new Map((a?.runs||[]).map(x=>[x.id,x]));
+ for(const row of b?.runs||[]){
+  if(row.family!=='FlashLite')continue;
+  const old=r.get(row.id);
+  if(!old){r.set(row.id,row);continue}
+  const n=new Map(old.nodes.map(x=>[x.s+':'+x.v,x]));
+  for(const x of row.nodes){const k=x.s+':'+x.v;if(!n.has(k))n.set(k,x)}
+  const state=(old.step>row.step||old.status==='已完成')?old:row;
+  r.set(row.id,{...state,nodes:[...n.values()].sort((x,y)=>x.s-y.s||x.v.localeCompare(y.v))});
+ }return {schema:1,runs:[...r.values()]}
+}
+function mergeCatalog(a,b){
+ const r=new Map((a?.records||[]).map(x=>[x.id,x]));
+ for(const x of b?.records||[]){const old=r.get(x.id)||{},n=new Map((old.node_stats||[]).map(v=>[v.s+':'+v.v,v]));for(const v of x.node_stats||[])n.set(v.s+':'+v.v,v);r.set(x.id,{...old,...x,node_stats:[...n.values()]})}
+ return {schema:1,records:[...r.values()]}
+}
+async function readHead(){
+ // The raw branch CDN may cache up to 5 minutes. Use an exact immutable commit when the public API permits.
+ // At most one unauthenticated request per browser origin per 90 seconds; no token in the webpage.
+ try{
+  let cached;try{cached=JSON.parse(localStorage.getItem('flashlitePublicHead')||'null')}catch{}
+  if(cached&&Date.now()-cached.at<90000)return cached.sha||null;
+  try{localStorage.setItem('flashlitePublicHead',JSON.stringify({at:Date.now(),sha:cached?.sha||null}))}catch{}
+  const res=await fetch(publicHead,{cache:'no-store',signal:AbortSignal.timeout(7000)});
+  if(res.ok){const j=await res.json(),sha=j.object?.sha;if(/^[a-f0-9]{40}$/.test(sha)){try{localStorage.setItem('flashlitePublicHead',JSON.stringify({at:Date.now(),sha}))}catch{}return sha}}
+ }catch{}return null
+}
 const statusMap={'已完成':'完成','已结束':'已停止','历史记录':'历史','已归档':'已归档','等待云端':'云端待分配','等待重试':'待重试','排队':'云端待分配','快照':'训练快照','评测中':'评测中','训练中':'训练中','其他':'训练快照'};
 function merged(data,feed,registry=liveCatalog){
  let fresh=structuredClone(data);
  const by=new Map(fresh.runs.map(r=>[r.code,r])),meta=new Map((registry?.records||[]).filter(x=>/^fl\d{2,3}-(gpu|colab)$/.test(x.id)).map(x=>[x.id,x]));
+ // Registration is itself verified by the public relay. Never hide a brand-new run while its score feed is still cached.
+ for(const d of meta.values())if(/^A-FL\d{2,3}$/.test(d.code)&&!by.has(d.code)){
+  const device=d.device==='本机 GPU'?'RTX 4060':d.device;
+  const item={...d,code:d.code,id:d.id,title:d.title||d.code,device,steps:0,status:'等待实时同步',nodes:[],periodic:true};
+  by.set(item.code,item);fresh.runs.push(item);
+  if(d.key)fresh.extra=fresh.extra.filter(x=>x.key!==d.key);
+  if(d.base&&Number.isFinite(d.value)&&!fresh.axes[d.base])fresh.axes[d.base]={title:d.base==='research_data'?'训练集规模（独立研究）':d.base,points:[]};
+ }
+
  for(const row of feed?.runs||[]){
    if(row.family!=='FlashLite'||!/^fl\d{2,3}-(gpu|colab)$/.test(row.id)||!/^A-FL\d{2,3}$/.test(row.code)||Number(row.code.slice(4))!==Number(row.id.match(/^fl(\d+)/)[1]))continue;
    const d=meta.get(row.id), device=row.device==='本机 GPU'?'RTX 4060':row.device;
@@ -282,12 +321,18 @@ function downloadCSV(code){
 async function refresh(){
  if(pending)return;pending=true;
  try{
- const suffix='?flashlite='+Math.floor(Date.now()/30000);
- const [response,reg]=await Promise.all([fetch(rawFeed+suffix,{cache:'no-store'}),fetch(catalogFeed+suffix,{cache:'no-store'}).then(async r=>r.ok?await r.json():null).catch(()=>null)]);
- if(reg?.schema===1&&Array.isArray(reg.records))liveCatalog=reg;
- if(!response.ok)throw Error('feed');
- const feed=await response.json();if(feed.schema!==1)throw Error('schema');
- receive(merged(staticData,feed));refreshGallery();
+  const suffix='?flashlite='+Math.floor(Date.now()/30000);
+  const get=async u=>{try{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(10000)});return r.ok?await r.json():null}catch{return null}};
+  const [branch,reg,sha]=await Promise.all([get(rawFeed+suffix),get(catalogFeed+suffix),readHead()]);
+  if(branch?.schema===1)liveScores=mergeScores(liveScores,branch);
+  if(reg?.schema===1&&Array.isArray(reg.records))liveCatalog=mergeCatalog(liveCatalog,reg);
+  if(sha&&sha!==pinnedRevision){
+    const [a,b]=await Promise.all([get(pinnedBase+sha+'/unified/status.json'),get(pinnedBase+sha+'/unified/catalog.json')]);
+    if(a?.schema===1){liveScores=mergeScores(liveScores,a);pinnedRevision=sha}
+    if(b?.schema===1&&Array.isArray(b.records))liveCatalog=mergeCatalog(liveCatalog,b);
+  }
+  if(!liveScores.runs.length&&!liveCatalog.records.length)throw Error('feed');
+  receive(merged(staticData,liveScores,liveCatalog));refreshGallery();
  }catch(e){if(!db)receive(merged(staticData,null));$('stamp').textContent='历史评分可用 · 实时同步暂未连接';}
  finally{pending=false}
 }
@@ -296,7 +341,7 @@ async function init(){
  if(!location.hash&&fromOld)location.hash='A-FL'+fromOld[1]+(fromOld[2]==='cpu'&&fromOld[1]==='03'?'-CPU':'');
  else if(!location.hash&&/^A-FL\d{2,3}(?:-CPU)?$/.test(id))location.hash=id;
  try{
-   const result=await Promise.all(['data.json','scale.json','gallery-index.json'].map(path=>fetch('view/'+path).then(r=>{if(!r.ok)throw Error(path);return r.json()})));
+   const result=await Promise.all(['data.json','scale.json','gallery-index.json'].map(path=>fetch('view/'+path+'?v=registry2').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
    [staticData,window.scaleData]=result;galleryIndex=result[2]?.assets||{};
    receive(merged(staticData,null));refreshGallery();refresh();setInterval(refresh,30000);
  }catch(e){$('stamp').textContent='读取失败，请刷新';$('app').textContent='暂时无法加载评分。'}
