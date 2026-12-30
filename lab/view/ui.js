@@ -94,7 +94,7 @@ function listing(){
  return `<div style="min-width:126px;padding:6px 10px;background:#19232f;border-radius:8px"><b>${value}</b>　${x.code?link(x,x.code):'候选'}<small>${x.ref?'基线 · ':''}${scores||x.status||'待排期'}</small></div>`}).join('')}</div></td></tr>`}).join('')}</tbody></table></div>`;return}
  let rows=db.runs.filter(r=>search(r.code+r.title+r.key)&&({all:true,scored:r.nodes.length,new:r.number>=34,wait:['排队','云端待分配'].includes(r.status),past:r.status==='历史'}[filter]));
  if(order==='new')rows.reverse();else if(order!=='id')rows.sort((a,b)=>(best(b,order)??-1)-(best(a,order)??-1));
- const body=rows.map(r=>`<tr data-code="${r.code}" class="${r.status.endsWith('中')?'active':''}"><td>${link(r,r.code)}${r.inference_only?'<small>仅采样</small>':r.number?'<small>参数扩展</small>':''}</td><td>${esc(r.title)}</td><td>${label(r.status)}</td><td>${r.inference_only?'复用 '+(r.source_code||'FL16'):r.steps.toLocaleString()}</td><td>${r.nodes.length} / ${r.status==='历史'?r.nodes.length:(r.eval_count||13)}${r.status==='评测中'&&r.scoring_step?'<small>第 '+r.scoring_step.toLocaleString()+' 步权重</small>':''}</td><td class="mint">${fmt(best(r,'p'))}</td><td class="blue">${fmt(best(r,'m'))}</td><td>${window.scaleData?.by?.[r.code]?.server_verified?'云端已核验':r.backup?'已回读':r.backup===null?'历史':'—'}</td><td>${link(r,r.nodes.length?'评分与采样 →':'实验详情 →')}</td></tr>`).join('');
+ const body=rows.map(r=>`<tr data-code="${r.code}" class="${r.status.endsWith('中')?'active':''}"><td>${link(r,r.code)}${r.inference_only?'<small>仅采样</small>':r.category?'<small>'+esc(r.category)+'</small>':r.number?'<small>参数扩展</small>':''}</td><td>${esc(r.title)}</td><td>${label(r.status)}</td><td>${r.inference_only?'复用 '+(r.source_code||'FL16'):r.steps.toLocaleString()}</td><td>${r.nodes.length} / ${r.status==='历史'?r.nodes.length:(r.eval_count||13)}${r.status==='评测中'&&r.scoring_step?'<small>第 '+r.scoring_step.toLocaleString()+' 步权重</small>':''}</td><td class="mint">${fmt(best(r,'p'))}</td><td class="blue">${fmt(best(r,'m'))}</td><td>${window.scaleData?.by?.[r.code]?.server_verified?'云端已核验':r.backup?'已回读':r.backup===null?'历史':'—'}</td><td>${link(r,r.nodes.length?'评分与采样 →':'实验详情 →')}</td></tr>`).join('');
  target.innerHTML=`<p class="sub">点进实验，按步数查看评分和采样。最高均分按两套提示词分别统计，顶部进度不含历史对照。</p><div class="scroll"><table><thead><tr><th>编号</th><th>单项改动</th><th>状态</th><th>已训练步数</th><th>评测进度</th><th>P105 ↑</th><th>Mixed20 ↑</th><th>备份</th><th>详情</th></tr></thead><tbody>${body}</tbody></table>${body?'':'<div class="empty">未找到匹配实验</div>'}</div>`;
 }
 
@@ -108,7 +108,7 @@ function graph(){
 function showRun(){
  let ctrl=db.runs.find(r=>r.key===run.control||r.code==='A-'+run.control);
  let top=`<div class="bar"><button data-act="back">← 全部实验</button><select id="switch" aria-label="切换实验">${db.runs.map(r=>`<option value="${r.code}" ${run===r?'selected':''}>${r.code} · ${esc(r.title)}</option>`).join('')}</select></div>
- <div class="tools">${label(run.status)}　${run.code}　<span id="runStep">${steps(run)}</span> 步　${ctrl?'对照 '+link(ctrl,ctrl.code):''}<h1>${esc(run.title)}</h1></div>`;
+ <div class="tools">${label(run.status)}　${run.code}　<span id="runStep">${steps(run)}</span> 步　${ctrl?'对照 '+link(ctrl,ctrl.code):''}<h1>${esc(run.title)}</h1>${run.description?'<p class="sub">'+esc(run.description)+'</p>':''}</div>`;
  top+='<div id="measure">'+telemetry(run)+'</div>';
  if(run.target_steps===10000){
   const a=run.nodes.find(x=>x.step===5000&&x.variant==='ema'),b=run.nodes.find(x=>x.step===10000&&x.variant==='ema');
@@ -291,7 +291,7 @@ function merged(data,feed,registry=liveCatalog){
    }
    if(r.id&&r.id!==row.id&&r.device!==device)continue; // never mix two different devices' results under one node ID
    if(d){
-    for(const k of ['title','key','base','control','number','parameters','width','rows','value','eval_count','target_steps','sample_steps','cfg_scale','periodic','inference_only','source_code'])if(d[k]!==undefined)r[k]=d[k];
+    for(const k of ['title','category','description','key','base','control','number','parameters','width','rows','value','eval_count','target_steps','sample_steps','cfg_scale','periodic','inference_only','source_code'])if(d[k]!==undefined)r[k]=d[k];
     if(d.key)fresh.extra=fresh.extra.filter(x=>x.key!==d.key);
     if(d.base&&Number.isFinite(d.value)&&!fresh.axes[d.base])fresh.axes[d.base]={title:d.base==='research_data'?'训练集规模（独立研究）':d.base==='research_capacity'?'参数量（独立研究）':d.base,points:[]};
    }
@@ -331,19 +331,35 @@ async function refresh(){
     if(a?.schema===1){liveScores=mergeScores(liveScores,a);pinnedRevision=sha}
     if(b?.schema===1&&Array.isArray(b.records))liveCatalog=mergeCatalog(liveCatalog,b);
   }
+  const snapshots=liveCatalog.records.filter(r=>Number.isInteger(r.step)&&typeof r.status==='string'&&Array.isArray(r.summary_nodes)).map(r=>({id:r.id,code:r.code,family:'FlashLite',device:r.device,status:r.status,step:r.step,target:r.target_steps,nodes:r.summary_nodes}));
+  if(snapshots.length)liveScores=mergeScores(liveScores,{schema:1,runs:snapshots});
   if(!liveScores.runs.length&&!liveCatalog.records.length)throw Error('feed');
   receive(merged(staticData,liveScores,liveCatalog));refreshGallery();
  }catch(e){if(!db)receive(merged(staticData,null));$('stamp').textContent='历史评分可用 · 实时同步暂未连接';}
  finally{pending=false}
+}
+const BUILD='202612301245';
+async function checkBuild(){
+ try{
+  const suffix='?t='+Math.floor(Date.now()/30000);
+  const responses=await Promise.allSettled([fetch('version.json'+suffix,{cache:'no-store',signal:AbortSignal.timeout(5000)}),fetch('https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/main/lab/version.json'+suffix,{cache:'no-store',signal:AbortSignal.timeout(5000)})]);
+  const versions=[];
+  for(const x of responses)if(x.status==='fulfilled'&&x.value.ok){try{const j=await x.value.json();if(/^\d{12}$/.test(j.build))versions.push(j.build)}catch{}}
+  const latest=versions.sort().at(-1);
+  if(latest&&latest>BUILD){
+   const u=new URL(location.href);if(u.searchParams.get('v')===latest&&sessionStorage.getItem('flashliteReloaded')===latest)return;
+   sessionStorage.setItem('flashliteReloaded',latest);u.searchParams.set('v',latest);location.replace(u.href)
+  }
+ }catch{}
 }
 async function init(){
  let params=new URLSearchParams(location.search),id=params.get('run')||''; const fromOld= /^fl(\d+)-(gpu|cpu|probe|colab)$/.exec(id);
  if(!location.hash&&fromOld)location.hash='A-FL'+fromOld[1]+(fromOld[2]==='cpu'&&fromOld[1]==='03'?'-CPU':'');
  else if(!location.hash&&/^A-FL\d{2,3}(?:-CPU)?$/.test(id))location.hash=id;
  try{
-   const result=await Promise.all(['data.json','scale.json','gallery-index.json'].map(path=>fetch('view/'+path+'?v=registry2').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
+   const result=await Promise.all(['data.json','scale.json','gallery-index.json'].map(path=>fetch('view/'+path+'?v=202612301245').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
    [staticData,window.scaleData]=result;galleryIndex=result[2]?.assets||{};
-   receive(merged(staticData,null));refreshGallery();refresh();setInterval(refresh,30000);
+   receive(merged(staticData,null));refreshGallery();refresh();checkBuild();setInterval(refresh,30000);setInterval(checkBuild,60000);
  }catch(e){$('stamp').textContent='读取失败，请刷新';$('app').textContent='暂时无法加载评分。'}
 }
 init();

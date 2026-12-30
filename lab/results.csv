@@ -1138,3 +1138,4 @@ A-FL86,10000,ema_mid,6.561,6.289,30.56,,27.19,0.0843,mc-skin-eval-benchmark-7cat
 A-FL86,10000,phema_075,6.593,6.243,30.56,,27.24,0.085,mc-skin-eval-benchmark-7cat-40m
 A-FL86,10000,phema_085,6.603,6.309,30.56,,27.19,0.0846,mc-skin-eval-benchmark-7cat-40m
 A-FL93,500,ema,3.804,3.987,25.0,0.1947044345724862,39.54,0.3506,mc-skin-eval-benchmark-7cat-40m
+A-FL93,1000,ema,5.085,4.579,25.0,0.19279109557101037,31.65,0.2748,mc-skin-eval-benchmark-7cat-40m
