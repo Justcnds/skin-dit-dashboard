@@ -267,7 +267,7 @@ async function readHead(){
   if(res.ok){const j=await res.json(),sha=j.object?.sha;if(/^[a-f0-9]{40}$/.test(sha)){try{localStorage.setItem('flashlitePublicHead',JSON.stringify({at:Date.now(),sha}))}catch{}return sha}}
  }catch{}return null
 }
-const statusMap={'已完成':'完成','已结束':'已停止','历史记录':'历史','已归档':'已归档','等待云端':'云端待分配','等待重试':'待重试','排队':'云端待分配','快照':'训练快照','评测中':'评测中','训练中':'训练中','其他':'训练快照'};
+const statusMap={'已完成':'完成','已结束':'已停止','历史记录':'历史','已归档':'已归档','等待云端':'云端待分配','计划未启动':'准备中','等待重试':'待重试','排队':'云端待分配','快照':'训练快照','评测中':'评测中','训练中':'训练中','其他':'训练快照'};
 function merged(data,feed,registry=liveCatalog){
  let fresh=structuredClone(data);
  const by=new Map(fresh.runs.map(r=>[r.code,r])),meta=new Map((registry?.records||[]).filter(x=>/^fl\d{2,3}-(gpu|colab)$/.test(x.id)).map(x=>[x.id,x]));
