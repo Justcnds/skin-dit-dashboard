@@ -268,9 +268,30 @@ async function readHead(){
  }catch{}return null
 }
 const statusMap={'已完成':'完成','已结束':'已停止','历史记录':'历史','已归档':'已归档','等待云端':'云端待分配','计划未启动':'准备中','等待重试':'待重试','排队':'云端待分配','快照':'训练快照','评测中':'评测中','训练中':'训练中','其他':'训练快照'};
+function localizedMeta(d){
+ const no=Number(d.code?.match(/^A-FL(\d+)/)?.[1]||0);
+ if(no<93||d.category&&/[\u3400-\u9fff]/.test(d.title||''))return d;
+ const base=d.base||'',parts=[];
+ if(Number.isFinite(d.parameters))parts.push('参数'+(d.parameters/1e6).toFixed(2)+'M');
+ if(Number.isFinite(d.rows))parts.push('训练集'+d.rows.toLocaleString('en-US')+'张');
+ if(Number.isFinite(d.target_steps))parts.push(d.target_steps.toLocaleString('en-US')+'步');
+ let category='独立研究',title='';
+ if(base==='research_data'){category='数据规模';title=parts.join(' · ')}
+ else if(base==='rare_semantic_sampler'){category='数据采样';const m=(d.title||'').match(/(\d+(?:\.\d+)?)%/);title=(m?m[1]+'%':'')+'稀有语义样本定向采样'}
+ else if(base==='countertext_region_margin'){category='文本对齐';title='同部位反义文本对比监督'}
+ else if(base==='clean_uv_alignment'){category='结构监督';title='有效UV结构特征对齐'}
+ else if(base==='cfg_dropout'){category='文本条件';title=Number.isFinite(d.value)?'CFG文本条件丢弃率'+(d.value*100).toFixed(3).replace(/\.?0+$/,'')+'%':'CFG文本条件丢弃率'}
+ else if(/(^|_)(dataset|data|samples)(_|$)/.test(base))category='数据规模';
+ else if(/sampler|sampling/.test(base))category='数据采样';
+ else if(/countertext|text_alignment|contrastive_text/.test(base))category='文本对齐';
+ else if(/uv|structure|seam|shape/.test(base))category='结构监督';
+ else if(/cfg|condition|dropout/.test(base))category='文本条件';
+ else if(/capacity|width|parameter/.test(base))category='模型规模';
+ return {...d,category,title:title||(/[\u3400-\u9fff]/.test(d.title||'')?d.title:category+(parts.length?' · '+parts.join(' · '):' · '+(d.device==='Colab GPU'?'云端训练':'本机训练')))}
+}
 function merged(data,feed,registry=liveCatalog){
- let fresh=structuredClone(data);
- const by=new Map(fresh.runs.map(r=>[r.code,r])),meta=new Map((registry?.records||[]).filter(x=>/^fl\d{2,3}-(gpu|colab)$/.test(x.id)).map(x=>[x.id,x]));
+ let fresh=structuredClone(data);fresh.runs=fresh.runs.map(localizedMeta);
+ const by=new Map(fresh.runs.map(r=>[r.code,r])),meta=new Map((registry?.records||[]).filter(x=>/^fl\d{2,3}-(gpu|colab)$/.test(x.id)).map(x=>[x.id,localizedMeta(x)]));
  // Registration is itself verified by the public relay. Never hide a brand-new run while its score feed is still cached.
  for(const d of meta.values())if(/^A-FL\d{2,3}$/.test(d.code)&&!by.has(d.code)){
   const device=d.device==='本机 GPU'?'RTX 4060':d.device;
@@ -338,7 +359,7 @@ async function refresh(){
  }catch(e){if(!db)receive(merged(staticData,null));$('stamp').textContent='历史评分可用 · 实时同步暂未连接';}
  finally{pending=false}
 }
-const BUILD='202612301245';
+const BUILD='202612301247';
 async function checkBuild(){
  try{
   const suffix='?t='+Math.floor(Date.now()/30000);
@@ -357,7 +378,7 @@ async function init(){
  if(!location.hash&&fromOld)location.hash='A-FL'+fromOld[1]+(fromOld[2]==='cpu'&&fromOld[1]==='03'?'-CPU':'');
  else if(!location.hash&&/^A-FL\d{2,3}(?:-CPU)?$/.test(id))location.hash=id;
  try{
-   const result=await Promise.all(['data.json','scale.json','gallery-index.json'].map(path=>fetch('view/'+path+'?v=202612301245').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
+   const result=await Promise.all(['data.json','scale.json','gallery-index.json'].map(path=>fetch('view/'+path+'?v=202612301247').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
    [staticData,window.scaleData]=result;galleryIndex=result[2]?.assets||{};
    receive(merged(staticData,null));refreshGallery();refresh();checkBuild();setInterval(refresh,30000);setInterval(checkBuild,60000);
  }catch(e){$('stamp').textContent='读取失败，请刷新';$('app').textContent='暂时无法加载评分。'}
