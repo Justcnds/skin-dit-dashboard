@@ -64,7 +64,7 @@ function home(){
  updateHome()
 }
 function updateHome(){
- const all=db.runs.filter(r=>r.status!=='历史'),r=all.find(r=>r.status.endsWith('中'))||all.find(r=>r.status==='云端待分配')||all.find(r=>r.status==='排队')||all.at(-1);
+ const all=db.runs.filter(r=>r.status!=='历史'),r=all.find(r=>r.device==='RTX 4060'&&r.status.endsWith('中'))||all.find(r=>r.status.endsWith('中'))||all.find(r=>r.status==='云端待分配')||all.find(r=>r.status==='排队')||all.at(-1);
  const scored=all.filter(x=>x.nodes.length),top=scored.slice().sort((a,b)=>best(b,'p')-best(a,'p'))[0];
  const n=all.reduce((a,r)=>a+r.nodes.length,0),complete=all.filter(r=>r.status==='完成').length,eligible=all.flatMap(r=>r.nodes).filter(x=>Math.max(x.p,x.m)>=6).length;
  $('hero').innerHTML=`<div class="hero"><section class="panel"><div class="bar"><span>${label(r.status)}　${link(r,r.code)}</span><small>${esc(r.device||"RTX 4060")}　/　串行</small></div><h1>${esc(r.title)}</h1>
@@ -235,24 +235,40 @@ document.onclick=async e=>{
 };
 let gallery={}, staticData, pending=false, liveRev=null;
 const rawFeed='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/unified/status.json';
+const catalogFeed='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/unified/catalog.json';
+let liveCatalog={schema:1,records:[]};
 const statusMap={'已完成':'完成','已结束':'已停止','历史记录':'历史','已归档':'已归档','等待云端':'云端待分配','等待重试':'待重试','排队':'云端待分配','快照':'训练快照','评测中':'评测中','训练中':'训练中','其他':'训练快照'};
-function merged(data,feed){
+function merged(data,feed,registry=liveCatalog){
  let fresh=structuredClone(data);
- const by=new Map(fresh.runs.map(r=>[r.code,r]));
+ const by=new Map(fresh.runs.map(r=>[r.code,r])),meta=new Map((registry?.records||[]).filter(x=>/^fl\d{2,3}-(gpu|colab)$/.test(x.id)).map(x=>[x.id,x]));
  for(const row of feed?.runs||[]){
-   if(row.family!=='FlashLite'||!/^fl(?:86-gpu|(?:8[789]|9[012])-colab)$/.test(row.id))continue;
-   let r=by.get(row.code); if(!r)continue;
-   let nmap=new Map(r.nodes.map(n=>[n.step+':'+n.variant,n]));
+   if(row.family!=='FlashLite'||!/^fl\d{2,3}-(gpu|colab)$/.test(row.id)||!/^A-FL\d{2,3}$/.test(row.code)||Number(row.code.slice(4))!==Number(row.id.match(/^fl(\d+)/)[1]))continue;
+   const d=meta.get(row.id), device=row.device==='本机 GPU'?'RTX 4060':row.device;
+   let r=by.get(row.code);
+   if(!r){
+      // A newly registered real run appears immediately, even before any scoring nodes.
+      r={code:row.code,id:row.id,title:d?.title||row.code+' · '+device,number:Number(row.code.slice(4)),status:'排队',steps:0,target_steps:row.target||0,nodes:[],periodic:true,device};
+      by.set(row.code,r);fresh.runs.push(r);
+   }
+   if(r.id&&r.id!==row.id&&r.device!==device)continue; // never mix two different devices' results under one node ID
+   if(d){
+    for(const k of ['title','key','base','control','number','parameters','width','rows','value','eval_count','target_steps','sample_steps','cfg_scale','periodic','inference_only','source_code'])if(d[k]!==undefined)r[k]=d[k];
+    if(d.key)fresh.extra=fresh.extra.filter(x=>x.key!==d.key);
+    if(d.base&&Number.isFinite(d.value)&&!fresh.axes[d.base])fresh.axes[d.base]={title:d.base==='research_data'?'训练集规模（独立研究）':d.base==='research_capacity'?'参数量（独立研究）':d.base,points:[]};
+   }
+   r.id=row.id;r.device=device;
+   const states={...statusMap,'排队':device==='Colab GPU'?'云端待分配':'排队'};
+   let nmap=new Map(r.nodes.map(n=>[n.step+':'+n.variant,n])),metrics=new Map((d?.node_stats||[]).map(x=>[x.s+':'+x.v,x]));
    for(const n of row.nodes){
-      const key=n.s+':'+n.v,old=nmap.get(key);
+      const key=n.s+':'+n.v,old=nmap.get(key),m=metrics.get(key)||{};
       if(old&&(old.p!==n.p||old.m!==n.m))continue;
-      nmap.set(key,{...old,key:r.code+'_'+String(n.s).padStart(6,'0')+'_'+n.v,step:n.s,variant:n.v,p:n.p,m:n.m,hsv:n.h,protocol:n.protocol,images:n.images});
+      nmap.set(key,{...old,...Object.fromEntries(['x','cut','sym'].filter(k=>Number.isFinite(m[k])).map(k=>[k,m[k]])),key:r.code+'_'+String(n.s).padStart(6,'0')+'_'+n.v,step:n.s,variant:n.v,p:n.p,m:n.m,hsv:n.h,protocol:n.protocol,images:n.images});
    }
    r.nodes=[...nmap.values()].sort((a,b)=>a.step-b.step||a.variant.localeCompare(b.variant));
-   if(row.step>=r.steps){r.steps=row.step;r.status=statusMap[row.status]||r.status;}
-   if(row.device==='Colab GPU')r.device='Colab GPU';
+   if(row.step>=r.steps){r.steps=row.step;r.status=states[row.status]||r.status;}
    r.periodic=true;
  }
+ fresh.runs.sort((a,b)=>Number(a.code.match(/A-FL(\d+)/)?.[1]||0)-Number(b.code.match(/A-FL(\d+)/)?.[1]||0)||a.code.localeCompare(b.code));
  fresh.stamp=feed?'已同步 · '+new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()):'历史快照 '+data.stamp;
  return fresh;
 }
@@ -266,7 +282,9 @@ function downloadCSV(code){
 async function refresh(){
  if(pending)return;pending=true;
  try{
- const response=await fetch(rawFeed+'?flashlite='+Math.floor(Date.now()/30000),{cache:'no-store'});
+ const suffix='?flashlite='+Math.floor(Date.now()/30000);
+ const [response,reg]=await Promise.all([fetch(rawFeed+suffix,{cache:'no-store'}),fetch(catalogFeed+suffix,{cache:'no-store'}).then(async r=>r.ok?await r.json():null).catch(()=>null)]);
+ if(reg?.schema===1&&Array.isArray(reg.records))liveCatalog=reg;
  if(!response.ok)throw Error('feed');
  const feed=await response.json();if(feed.schema!==1)throw Error('schema');
  receive(merged(staticData,feed));refreshGallery();
