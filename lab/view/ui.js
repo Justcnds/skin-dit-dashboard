@@ -47,10 +47,10 @@ function route(){
  if($('modal').open)$('modal').close();
  const [code,key,suite]=location.hash.slice(1).split('/');
  let next=db.runs.find(r=>r.code===code);
- if(!next){const back=!!run;run=chosen=detail=null;revealed='';home();if(back)scrollTo(0,scrollY0);return}
+ if(!next){const back=!!run;revokeGallery();run=chosen=detail=null;revealed='';home();if(back)scrollTo(0,scrollY0);return}
  if(!run)scrollY0=scrollY;
  const change=!run||next.code!==run.code;
- if(change){sampleQuery='';revealed='';view='card'}
+ if(change){sampleQuery='';revealed='';view='card';revokeGallery()}
  run=next;chosen=run.nodes.find(n=>n.key===key)||(run.inference_only&&run.nodes.find(n=>n.variant==='phema_075'))||run.nodes.find(n=>n.p===best(run,'p'))||null;
  tab=sets[suite]?suite:'mixed';showRun();if(change)scrollTo(0,0)
 }
@@ -131,17 +131,107 @@ function showRun(){
  ${stats([['P105 均分',fmt(n.p)],['Mixed20 均分',fmt(n.m)],['验证 MSE',fmt(n.x,5)],['跨面色差',fmt(n.cut,2)],['对称差',fmt(n.sym,4)],['HSV 区域检查',Number.isFinite(n.hsv)?fmt(n.hsv,1)+'%':'—']])}
  <details><summary style="cursor:pointer">查看全部节点分数 · 点击任意一行切换</summary><div class="scroll tabs"><table><thead><tr><th>步数</th><th>权重</th><th>P105</th><th>Mixed20</th><th>MSE</th><th>跨面色差</th><th>对称差</th><th>HSV</th></tr></thead><tbody>${run.nodes.map(x=>`<tr style="cursor:pointer" data-node="${x.key}" class="${n.key===x.key?'open':''}"><td>${x.step}</td><td>${weight(x.variant)}</td><td class="mint">${fmt(x.p)}</td><td class="blue">${fmt(x.m)}</td><td>${fmt(x.x,5)}</td><td>${fmt(x.cut,2)}</td><td>${fmt(x.sym,4)}</td><td>${Number.isFinite(x.hsv)?fmt(x.hsv,1)+'%':'—'}</td></tr>`).join('')}</tbody></table></div></details>
  <section id="samples" class="tools">正在读取提示词…</section>`;
- showSamples(null)
+ loadGallery(n)
 }
 
-function showSamples(d){
- const k=chosen?.step, g=gallery[run.id];
- let url=g?.[k];
- let snippet='';
- // Existing publicly published galleries only; a historical CPU thumbnail cannot represent local GPU runs or a different variant.
- if(url&&chosen.variant==='ema'){const src='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/'+url[0]+'/'+url[1];snippet=`<a class="btn" target="_blank" rel="noopener" href="${esc(src)}">打开既有公开图集 ↗</a>`;}
- $('samples').innerHTML=`<div class="bar"><h2>采样效果与提示词</h2><small>${chosen.images?chosen.images+' 张 / 节点':'历史评测'}</small></div><p class="note">公开版可查看实际评分与趋势。未公开的采样原图、完整提示词、权重和训练日志仅留在原私有档案。</p>${snippet}`;
+
+let galleryIndex={},galleryImages=null,galleryBlobs=new Map(),loadingGallery='',galleryLoadedKey='',galleryWanted='';
+const galleryManifestURL='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/unified/gallery-index.json';
+function revokeGallery(){
+ for(const x of galleryBlobs.values())URL.revokeObjectURL(x);
+ galleryBlobs.clear();galleryImages=null;galleryLoadedKey='';
 }
+function galleryPending(n,msg='此节点评测已核验，公开生成样本正在回填。'){
+ if($('samples'))$('samples').innerHTML=`<div class="bar"><h2>采样效果与提示词</h2><small>${n.images?n.images+' 张 / 节点':'历史评测'}</small></div><p class="note">${msg}</p><button data-act="retryGallery" class="chip">刷新采样记录</button>`
+}
+function loadGallery(n){
+ if(!n||!$('samples'))return;
+ const key=n.key;galleryWanted=key;
+ if(galleryLoadedKey===key&&detail?.key===key&&galleryImages){showSamples(detail);return}
+ if(galleryLoadedKey!==key)revokeGallery();
+ const rec=galleryIndex[key];
+ if(!rec){galleryPending(n);return;}
+ if(loadingGallery===key){galleryPending(n,'正在读取已核验的公开采样原图…');return}
+ if(!/^A-FL\d{2,3}_\d{6}_(ema|ema_mid|phema_075|phema_085)$/.test(key)||!/^flashlite-samples-(01-40|41-80|81-up)$/.test(rec.tag)){galleryPending(n,'公开采样索引校验失败。');return}
+ loadingGallery=key;galleryPending(n,'正在读取本节点的 192 组真实采样（首次打开需下载一次，后续浏览由缓存完成）…');
+ const s=document.createElement('script');s.async=true;s.src='https://github.com/Justcnds/skin-dit-dashboard/releases/download/'+rec.tag+'/'+key+'.js';
+ s.onload=()=>{s.remove();if(loadingGallery===key)loadingGallery=''};
+ s.onerror=()=>{s.remove();if(loadingGallery===key)loadingGallery='';if(chosen?.key===key)galleryPending(n,'公开采样暂未读取成功。可重试。')};
+ document.head.append(s);
+}
+window.flashGalleryReady=(d,images)=>{
+ if(!chosen||chosen.key!==d?.key||galleryWanted!==d.key||!images||typeof images!=='object')return;
+ const count=Object.keys(images).length,rec=galleryIndex[d.key];
+ if(!rec||count!==rec.pngs||Object.values(d.sets||{}).map(x=>x.length).join(',')!=='20,80,12,40,40'){galleryPending(chosen,'公开采样校验失败。');return}
+ revokeGallery();galleryImages=images;galleryLoadedKey=d.key;loadingGallery='';detail=d;showSamples(d);
+};
+async function refreshGallery(){
+ try{
+ const r=await fetch(galleryManifestURL+'?t='+Math.floor(Date.now()/30000),{cache:'no-store'});
+ if(r.ok){const v=await r.json();if(v.schema===1&&v.assets)galleryIndex={...galleryIndex,...v.assets}}
+ }catch(e){}
+ const live=Object.keys(galleryIndex).length;
+ const progress=$('galleryProgress');if(progress)progress.textContent='公开采样 '+live.toLocaleString()+' / '+(db?.runs.flatMap(x=>x.nodes).filter(n=>/^A-FL\d{2,3}_\d{6}_/.test(n.key)).length||'—').toLocaleString();
+ if(chosen&&galleryIndex[chosen.key]&&galleryLoadedKey!==chosen.key&&loadingGallery!==chosen.key)loadGallery(chosen);
+}
+function showSamples(d){
+ if(!chosen||d.key!==chosen.key)return;detail=d;
+ const low=Math.max(chosen.p,chosen.m)<6;
+ const scores=d.metrics,clean=tab==='mixed'?scores.mixed20_cleanliness:tab==='p105'?scores.p105_cleanliness:tab==='pa'?null:scores.p40_cleanliness[tab==='cfg1'?'cfg1_0':'rescaled_cfg2_5_gi'];
+ let desc=tab==='mixed'?'每张显示自动美学分。'+Object.entries(scores.mixed20_tiers).map(([k,v])=>k+' '+fmt(v)).join('　'):tab==='p105'?'40 对成组提示词，显示组均分和每对的观察重点。归档无单张美学分。':tab==='pa'?'12 条提示词，共 36 项 HSV 区域诊断。颜色命中不能直接代表语义准确度。':'同一组 40 条提示词，采样 20 步，随机种子 2026。可切换两种引导强度，未做人工评分。';
+ $('samples').innerHTML=`<div class="bar"><h2>采样效果与提示词</h2><small>192 张 / 节点</small></div>
+ <nav class="tabs">${Object.entries(sets).map(([k,v])=>btn(v+' · '+d.sets[k].length,'suite:'+k,k===tab)).join('')}</nav>
+ <p>${desc}</p>${clean?`<p>黑块 ${fmt(clean.blk_pct)}%　白块 ${fmt(clean.wht_pct)}%　高饱和 ${fmt(clean.high_sat_pct)}%　TV ${fmt(clean.tv,4)}</p>`:''}
+ <div class="bar note"><div>${low?'此节点两项美学均分都低于 6 分。':'此节点已达到复核门槛。'}${visible()?'点击样图可放大。':'当前仅展示文字和分数。'}</div><button data-act="reveal" class="cta">${visible()?'收起样图':'展开本组样图'}</button></div>
+ <div class="bar"><input id="sq" aria-label="搜索提示词" placeholder="搜索提示词、编号、类别" value="${esc(sampleQuery)}"><nav>${btn('3D 正背面','view:card',view==='card')}${btn('UV 皮肤','view:skin',view==='skin')}${btn('原始输出','view:raw',view==='raw')}</nav></div>
+ <div id="mediaError" class="gold"></div><div class="grid" id="cards"></div>`;
+ $('sq').oninput=e=>{sampleQuery=e.target.value;cards()};cards()
+}
+function visible(){return revealed===run.code||(revealed!=='hide'&&Math.max(chosen.p,chosen.m)>=6)}
+function url(x){
+ const name=x[view];if(!galleryImages||!galleryImages[name])return '';
+ if(!galleryBlobs.has(name)){
+  const bin=atob(galleryImages[name]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  galleryBlobs.set(name,URL.createObjectURL(new Blob([a],{type:'image/png'})));
+ }return galleryBlobs.get(name)
+}
+function image(x,i,zoom){
+ let style='',c=x.crop;
+ if(c&&view==='card')style=`width:${100*c[0]/c[3]}%;left:${-100*c[1]/c[3]}%;top:${-100*c[2]/(c[3]*.75)}%`;
+ return `<button class="preview ${view!=='card'?'flat':''}" ${zoom?'disabled':'data-zoom="'+i+'"'}><img loading="${zoom?'eager':'lazy'}" alt="${esc(x.id)} · ${view==='card'?'正背面':'皮肤贴图'}" style="${style}" referrerpolicy="no-referrer" src="${url(x)}"></button>`
+}
+function copy(x,i){
+ return `<div class="copy"><div class="bar"><b>${esc(x.id)}</b>${Number.isFinite(x.score)?`<span class="tag ${x.score>=6?'live':''}">美学 ${fmt(x.score)}</span>`:''}</div><small>${esc([x.label,x.arm,x.seed?'种子 '+x.seed:''].filter(Boolean).join(' · '))}</small>
+ <p>${esc(x.prompt)}</p>${x.focus?`<small>观察重点　${esc(x.focus)}</small>`:''}
+ ${x.checks?`<div class="check">${x.checks.map(c=>`<span class="${c.passed?'mint':'gold'}">${c.passed?'✓':'×'} ${esc(c.desc)}　${fmt(c.target_ratio*100,1)}%</span>`).join('')}</div>`:''}
+ <div class="row">${btn('复制提示词','copy:'+i)}${visible()?`<a target="_blank" rel="noopener noreferrer" href="${url(x)}">${view==='card'&&x.crop?'查看整张图集':'打开原图'} ↗</a>`:''}</div></div>`
+}
+function cards(){
+ const s=sampleQuery.toLowerCase().trim();
+ $('cards').innerHTML=detail.sets[tab].map((x,i)=>[x.id,x.prompt,x.label,x.focus].join(' ').toLowerCase().includes(s)?`<article class="card">${visible()?image(x,i,false):''}${copy(x,i)}</article>`:'').join('')||'<p>没有匹配的提示词</p>'
+}
+function zoom(i){
+ const a=detail.sets[tab];modalIndex=(i+a.length)%a.length;const x=a[modalIndex],box=$('modal');
+ box.innerHTML=`<div class="bar"><button data-act="prev">← 上一张</button>${modalIndex+1} / ${a.length}<button data-act="next">下一张 →</button><button data-act="close">关闭 ×</button></div>`+image(x,modalIndex,true)+copy(x,modalIndex);if(!box.open)box.showModal()
+}
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&$('mediaError'))$('mediaError').textContent='图像读取失败。请重新选择本节点或刷新网页。。'},true);
+document.addEventListener('keydown',e=>{if($('modal').open&&['ArrowLeft','ArrowRight'].includes(e.key))zoom(modalIndex+(e.key==='ArrowRight'?1:-1))});
+document.onchange=e=>{if(e.target.id==='switch')location.hash=e.target.value};
+document.onclick=async e=>{
+ const t=e.target.closest('[data-act],[data-node],[data-code],[data-zoom],#csvLink');if(!t)return;if(t.id==='csvLink'){if(db){e.preventDefault();downloadCSV()}return}if(e.target.closest('a'))return;
+ if(t.dataset.code){location.hash=t.dataset.code;return}
+ if(t.dataset.zoom!=null){zoom(+t.dataset.zoom);return}
+ let [op,x]=(t.dataset.act||'node:'+t.dataset.node).split(':');
+ if(op==='node'||op==='suite'){sampleQuery='';location.hash=[run.code,op==='node'?x:chosen.key,op==='suite'?x:tab].join('/')}
+ else if(op==='retryGallery'){if(chosen){loadingGallery='';refreshGallery();loadGallery(chosen)}}
+ else if(op==='view'){view=x;showSamples(detail)}
+ else if(op==='reveal'){revealed=visible()?'hide':run.code;showSamples(detail)}
+ else if(op==='back')location.hash='';
+ else if(['list','matrix','reserve'].includes(op)){page=op;query='';if(run){location.hash='';return}home()}
+ else if(op==='copy'){try{await navigator.clipboard.writeText(detail.sets[tab][+x].prompt);t.textContent='已复制'}catch{t.textContent='请选中文字复制'}}
+ else if(op==='close')$('modal').close();
+ else if(op==='prev'||op==='next')zoom(modalIndex+(op==='prev'?-1:1))
+};
 let gallery={}, staticData, pending=false, liveRev=null;
 const rawFeed='https://raw.githubusercontent.com/Justcnds/skin-dit-dashboard/dashboard-live/unified/status.json';
 const statusMap={'已完成':'完成','已结束':'已停止','历史记录':'历史','已归档':'已归档','等待云端':'云端待分配','等待重试':'待重试','排队':'云端待分配','快照':'训练快照','评测中':'评测中','训练中':'训练中','其他':'训练快照'};
@@ -172,23 +262,13 @@ function downloadCSV(){
  const csv=rows.map(row=>row.map(x=>x??'').join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='flashlite-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
-document.onchange=e=>{if(e.target.id==='switch')location.hash=e.target.value};
-document.onclick=async e=>{
- const t=e.target.closest('[data-act],[data-node],[data-code],#csvLink');if(!t)return;
- if(t.id==='csvLink'){if(db){e.preventDefault();downloadCSV()}return}
- if(t.dataset.code){if(!e.target.closest('a'))location.hash=t.dataset.code;return}
- let [op,x]=(t.dataset.act||'node:'+t.dataset.node).split(':');
- if(op==='node'&&run&&x){location.hash=[run.code,x].join('/')}
- else if(op==='back')location.hash='';
- else if(['list','matrix','reserve'].includes(op)){e.preventDefault();page=op;query='';if(run){location.hash='';return}home()}
-};
 async function refresh(){
  if(pending)return;pending=true;
  try{
  const response=await fetch(rawFeed+'?flashlite='+Math.floor(Date.now()/30000),{cache:'no-store'});
  if(!response.ok)throw Error('feed');
  const feed=await response.json();if(feed.schema!==1)throw Error('schema');
- receive(merged(staticData,feed));
+ receive(merged(staticData,feed));refreshGallery();
  }catch(e){if(!db)receive(merged(staticData,null));$('stamp').textContent='历史评分可用 · 实时同步暂未连接';}
  finally{pending=false}
 }
@@ -197,9 +277,9 @@ async function init(){
  if(!location.hash&&fromOld)location.hash='A-FL'+fromOld[1]+(fromOld[2]==='cpu'&&fromOld[1]==='03'?'-CPU':'');
  else if(!location.hash&&/^A-FL\d{2,3}(?:-CPU)?$/.test(id))location.hash=id;
  try{
-   const result=await Promise.all(['data.json','scale.json','gallery.json'].map(path=>fetch('view/'+path).then(r=>{if(!r.ok)throw Error(path);return r.json()})));
-   [staticData,window.scaleData,gallery]=result;
-   receive(merged(staticData,null));refresh();setInterval(refresh,30000);
+   const result=await Promise.all(['data.json','scale.json','gallery-index.json'].map(path=>fetch('view/'+path).then(r=>{if(!r.ok)throw Error(path);return r.json()})));
+   [staticData,window.scaleData]=result;galleryIndex=result[2]?.assets||{};
+   receive(merged(staticData,null));refreshGallery();refresh();setInterval(refresh,30000);
  }catch(e){$('stamp').textContent='读取失败，请刷新';$('app').textContent='暂时无法加载评分。'}
 }
 init();
