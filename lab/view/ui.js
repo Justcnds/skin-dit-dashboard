@@ -422,7 +422,8 @@ async function refresh(){
   if(branch?.schema===1)liveScores=mergeScores(liveScores,branch);
   if(reg?.schema===1&&Array.isArray(reg.records))liveCatalog=mergeCatalog(liveCatalog,reg);
   if(sha&&sha!==pinnedRevision){
-    const [a,b,c]=await Promise.all([get(pinnedBase+sha+'/unified/status.json'),get(pinnedBase+sha+'/unified/catalog.json'),get(pinnedBase+sha+'/unified/archive-status.json')]);
+    const [a,b,c,g]=await Promise.all([get(pinnedBase+sha+'/unified/status.json'),get(pinnedBase+sha+'/unified/catalog.json'),get(pinnedBase+sha+'/unified/archive-status.json'),get(pinnedBase+sha+'/unified/gallery-index.json')]);
+     if(g?.schema===1&&g.assets)galleryIndex={...galleryIndex,...g.assets};
     if(c?.schema===1&&Array.isArray(c.runs))archiveData=archiveMerge(archiveData,c);
     if(a?.schema===1){liveScores=mergeScores(liveScores,a);pinnedRevision=sha}
     if(b?.schema===1&&Array.isArray(b.records))liveCatalog=mergeCatalog(liveCatalog,b);
@@ -434,7 +435,7 @@ async function refresh(){
  }catch(e){if(!db)receive(merged(staticData,null));$('stamp').textContent='历史评分可用 · 实时同步暂未连接';}
  finally{pending=false}
 }
-const BUILD='202612301853';
+const BUILD='202612301855';
 async function checkBuild(){
  try{
   const suffix='?t='+Math.floor(Date.now()/30000);
@@ -453,7 +454,7 @@ async function init(){
  if(!location.hash&&fromOld)location.hash='A-FL'+fromOld[1]+(fromOld[2]==='cpu'&&fromOld[1]==='03'?'-CPU':'');
  else if(!location.hash&&/^A-FL\d{2,3}(?:-CPU|-R1)?$/.test(id))location.hash=id;
  try{
-   const result=await Promise.all(['data.json','scale.json','gallery-index.json','archive-status.json'].map(path=>fetch('view/'+path+'?v=202612301853').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
+   const result=await Promise.all(['data.json','scale.json','gallery-index.json','archive-status.json'].map(path=>fetch('view/'+path+'?v=202612301855').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
    [staticData,window.scaleData]=result;galleryIndex=result[2]?.assets||{};archiveData=result[3]?.schema===1?result[3]:{schema:1,runs:[]};
    receive(merged(staticData,null));refreshGallery();refresh();checkBuild();setInterval(refresh,30000);setInterval(checkBuild,60000);
  }catch(e){$('stamp').textContent='读取失败，请刷新';$('app').textContent='暂时无法加载评分。'}
