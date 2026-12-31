@@ -440,7 +440,7 @@ async function refresh(){
  }catch(e){if(!db)receive(merged(staticData,null));$('stamp').textContent='历史评分可用 · 实时同步暂未连接';}
  finally{pending=false}
 }
-const BUILD='202612310825';
+const BUILD='202612310840';
 async function checkBuild(){
  try{
   const suffix='?t='+Math.floor(Date.now()/30000);
@@ -459,7 +459,7 @@ async function init(){
  if(!location.hash&&fromOld)location.hash='A-FL'+fromOld[1]+(fromOld[2]==='cpu'&&fromOld[1]==='03'?'-CPU':'');
  else if(!location.hash&&/^A-FL\d{2,3}(?:-CPU|-R1)?$/.test(id))location.hash=id;
  try{
-   const result=await Promise.all(['data.json','scale.json','gallery-index.json','archive-status.json'].map(path=>fetch('view/'+path+'?v=202612310825').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
+   const result=await Promise.all(['data.json','scale.json','gallery-index.json','archive-status.json'].map(path=>fetch('view/'+path+'?v=202612310840').then(r=>{if(!r.ok)throw Error(path);return r.json()})));
    [staticData,window.scaleData]=result;galleryIndex=result[2]?.assets||{};archiveData=result[3]?.schema===1?result[3]:{schema:1,runs:[]};
    receive(merged(staticData,null));refreshGallery();refresh();checkBuild();setInterval(refresh,30000);setInterval(checkBuild,60000);
  }catch(e){$('stamp').textContent='读取失败，请刷新';$('app').textContent='暂时无法加载评分。'}
